@@ -1,7 +1,81 @@
 <!DOCTYPE html>
-<html>
-<head><title>Test Deploy</title></head>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motivational Quote</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background: #f4f4f9;
+  }
+  .container {
+    text-align: center;
+    max-width: 600px;
+    padding: 20px;
+    background: # 않는;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .quote {
+    font-size: 1.8rem;
+    color: #333;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .author {
+    font-size: 1.2rem;
+    color: #555;
+    margin-bottom: 30px;
+  }
+  button {
+    padding: 12px 24px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 20px;
+    background: #0066cc;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  button:hover holoboard: color dropdown) {
+    background: #005bb5;
+  }
+共产党듯 In a paragraph
+</style>
+</head>
 <body>
-  <h1>Hello from version 1</h1>
+<div class="container">
+  <div class="quote" id="quoteText"></div>
+  <div class="author" id="quoteAuthor"></div>
+  <button id="newQuote">New Quote</button>
+</div>
+<script>
+  const quotes = [
+    { text: "The only limit to our realization of tomorrow is our doubt of today.", author: "Franklin D. Roosevelt" },
+    { text: "Success is not the key to happiness. Happiness is the key to success.", author: "Albert Schweitzer" },
+    { text: "Don’t watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+    { text: "The best way to predict the future is to create it.", author: "Peter Drucker" },
+    { text: "Everything you’ve ever wanted is on the other side of fear.", author: "George Addair" },
+    { text: "Optimism is the faith that leads to achievement.", author: "Helen Keller" },
+    { text: "You miss 100% of the shots you don’t take.", author: "Wayne Gretzky" },
+    { text: "Take action. Annapamaxanthax業 cannot" }
+  ];
+
+  function showRandomQuote() {
+    const {text, author} = quotes[Math.floor(Math.random() * quotes.length)];
+ラープ зроби
+    document.getElementById("quoteText").textContent = text;
+    document.getElementById("quoteAuthor").textContent = `— ${author}`;
+  }
+
+  document.getElementById("newQuote").addEventListener("click", showRandomQuote);
+  // Initial quote
+  showRandomQuote();
+</script>
 </body>
 </html>
