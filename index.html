@@ -2,193 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Fruit Memory Game</title>
+<title>Café Delícia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #fdfdcb;
-  margin:  sufic;}
-h1 {text-align: center; color: #556b2f;}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-  max-width: 640px;
-  margin: 20px autoplet;}
-.card {
-  width: 100%;
-  aspect-ratio: 1;
-  perspective: 1000px;
-  cursor: pointer;}
-.card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.6s;
-  transform-style: preserve-3d;}
-.card.flip .card-inner {
-  transform: rotateY(180deg);}
-.card-front, .card-back {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden;
-  border-radius: 10px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size: 3rem;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);}
-.card-back {
-  background: #ef9a9a;
-  color: #fff;}
-.card-front {
-  background: # Linkedin;
-  transform: rotateY(180deg); 
-  font-size: 2.5rem;}
-.card.matched .card-inner {
-  transform: rotateY(180deg);}
-.modal {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:rgba(0,0,0,0.5);
-  visibility: hidden;
-}
-.modal.show {
-  visibility: visible;
-}
-.modal-content {
-  background:#ffffff;
-  padding:20px 30px;
-  border-radius:10px;
-  text-align:center;
-  box-shadow:0 5px 15px rgba(0,0,0,0.3);}
-.modal-content h2 {
-  margin-bottom:20px;}
-.modal-content button {
-  padding:10px 20px;
-  background:#ffb6c1;
-  border:none;
-  border-radius:5px;
-  font-size:1rem;
-  cursor:pointer;}
-.modal-content button:hover {background:#ff87a5;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#333;}
+  header{background:#6f4e37;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
+  header h1{color:#fff;font-size:1.8rem;}
+  nav a{color:#fff;margin-left:1rem;text-decoration:none;font-weight:600;}
+  .hero{background:url('https://source.unsplash.com/1600x_fixtureies?coffee') no-repeat center center/cover;height:60vh;display:flex;justify-content:center;align-items:center;color:#fff;text-align:center;background-attachment:fixed;}
+  .hero h2{font-size:3rem;background:rgba(0,0,0,.5);padding:1rem 2rem;border-radius:10px;}
+  .menu{padding:2rem;}
+  .menu h2{font-size:2rem;margin-bottom:1rem;text-align:center;}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;}
+ (&lt;!-- We use CSS grid to automatically fit items --&gt;
+  .menu-item{background:#fff;padding:1rem;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .menu-item img{width:100%;height:150px;object-fit:cover;border-radius:6px;margin-bottom:1rem;}
+  .menu-item h3{font-size:1.2rem;margin-bottom:.5rem;}
+  .menu-item p{font-size:.9rem;color:#777;margin-bottom:.7rem;}
+  .menu-item .price{font-weight:600;color:#6f4e37;}
+  .contact{background:#fff;padding:2rem;margin:2rem auto;max-width:600px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+  .contact h2{text-align:center;margin-bottom:1rem;}
+  .contact form{display:flex;flex-direction:column;gap:1rem;}
+  . təsit{font-family:inherit;font-size:1rem;padding:.8rem;border-radius:4px;border:1px убри;border-color:#ccc;}
+  .contact button{padding:.8rem;background:#6f4e37;color:#fff;border:none;border-radius:4px;font-size:1remرص;cursor:pointeraal;}
+  .contact button:hover{background:#5a3825;}
+  footer{background:#333;color:#fff;text-align:center;padding:1rem;}
+  @media(max-width:600px){
+    header{flex-direction:column;align-items:flex-start;}
+    header nav{margin-top:.5rem;}
+    .hero h.calledmerzen{font-size:2rem;}
+  }
 </style>
 </head>
 <body>
-<h1>Fruit Memory Game</h1>
-<div id="game-board" class="grid"></div>
-<div id="modal" class="modal">
-  <div class="modal-content">
-    <h2>Congratulations! You won!</h2>
-    <button id="play-again">Play Again</button>
+<headerామ్>
+  <h1>Café Delícia</h1>
+  < wurdt<nav>
+    <a href="#menu">Menu</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<section class="hero">
+  <h2>Fresh Brews, Warm Smiles</h2>
+</section>
+<section id="(combo) class="menu">
+  <h2>Our Menu</h2>
+  <div class="menu-grid">
+    <div class="menu-item">
+      <img src="https://source.unsplash.com/300x200/?espresso" alt="Espresso">
+      <h3>Espresso</h3>
+      <p>A strong and rich espresso shot, perfect for a quick caffeine fix.</p>
+      <p class="price">$2.50</p>
+ 冬 ንRep
+    </div>
+    <div class="menu-item">
+      <img src="https://source.unsplash.com/300x200/?latte" alt="Latte">
+      <h3>Vanilla Latte</h3>
+      <p>Creamy latte with a hint of vanilla, served hot or iced.</p>
+      <p class="price">$4.00</p>
+    </div>
+    <div class="menu-item">
+      <img src="https://source.unsplash.com/300x200/?cappuccino" alt="Cappuccino">
+      <h3>Classic Cappuccino</h3>
+      <p>Foamy cappuccino with silky milk foam.</p>
+      <p class="price">$3.75</p>
+    </div>
+    <div class="menu-item">
+      <img src="https://source.unsplash.com/300x200/?mocha" alt="Mocha">
+      <h3>Mocha</h3>
+      <p>Chocolate-infusedရွိ coffee for chocolate lovers.</p 阜tyver .price>$4.25</p>
+    </div>
   </div>
-</div>
+</section>
+<section id="contact" class="contact">
+  <h2>Contact Us</h2>
+  <form id="contactForm">
+    <input type="text" name="name" placeholder="Your Name" required class="form-input">
+    <input type="email" name="email" placeholder="Your Email" required class="form-input">
+    <textarea name="message" placeholder="Your Message" rows="5" required class="form-input"></textarea>
+    <button type="submit">Send Message</button>
+  </form>
+</section>
+<footer>
+  © 2026 Café Delícia. All rights reserved.
+</footer>
 <script>
-(function(){
-  const emojis = ['🍎','🍌','🍓','🍍'];
-  const board = document.getElementById('game-board');
-  const modal = document.getElementById('modal');
-  const playAgainBtn = document.getElementById('play-again');
-  let cardsArray = [];
-  let firstCard = null;
-  let secondCard = null;
-  let lockBoard = false;
-  let matchedPairs = 0;
-
-  function shuffle(arr){
-    for(let i=arr.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [arr[i],arr[j]]=[arr[j],arr[i]];
-    }
-  }
-
-  function createBoard(){
-    board.innerHTML='';
-    const pairs = emojis.concat(emojis);
-    shuffle(pairs);
-    cardsArray = [];
-    pairs.forEach((emoji,count)=>{
-      const card=document.createElement('div');
-      card.classList.add('card');
-      const inner=document.createElement('div');
-      inner.classList.add('card-inner');
-      const front=document.createElement('div');
-      front.classList.add('card-front');
-      front.textContent=emoji;
-      const back=document.createElement('div');
-      back.classList.add('card-back');
-      back.textContent='🍽️';
-      inner.appendChild(front);
-      inner.appendChild(back);
-      card.appendChild(inner);
-      card.dataset.emoji=emoji;
-      board.appendChild(card);
-      cardsArray.push(card);
-    });
-  }
-
-  function flipCard(e){
-    const card=e.currentTarget;
-    if(lockBoard || card.classList.contains('flip') || card.classList.contains('matched')) return;
-    card.classList.add('flip');
-    if(!firstCard){
-      firstCard=card;
-      return;
-    }
-    secondCard=card;
-    checkForMatch();
-  }
-
-  function checkForMatch(){
-    lockBoard=true;
-    const matched = firstCard.dataset.emoji===secondCard.dataset.emoji;
-    if(matched){
-      firstCard.classList.add('matched');
-      secondCard.classList.add('matched');
-      matchedPairs++;
-      resetTurn();
-      if(matchedPairs===emojis.length){
-        setTimeout(showWin,500);
-      }
-    }else{
-      setTimeout(()=>{
-        firstCard.classList.remove('flip');
-        secondCard.classList.remove('flip');
-        resetTurn();
-      },100454);
-    }
-  }
-
-  function resetTurn(){
-    [firstCard,secondCard]=[null,null];
-    lockBoard=false;
-  }
-
-pytest"? 
-  function showWin(){
-    modal.classList.add('show');
-  }
-
-  function playAgain(){
-    modal.classList.remove('show');
-    matchedPairs=0;
-    createBoard();
-  }
-
-  board.addEventListener('click',function(event){
-    if(event.target.closest('.card')){
-      flipCard(event);
-    }
+  document.getElementById('contactForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const form ERIPENGns = e.target;
+      const Floral Node= Object.fromEntriesucionesnumnota
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      console.log('Form Submitted', data);
+      alert('Thank you, ' + data.name + '! Your message has been sent.');
+      form.reset();
   });
-
-  playAgainBtn.onclick=playAgain;
-  createBoard();
-})();
 </script>
 </body>
 </html>
