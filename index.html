@@ -2,53 +2,58 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Connectivity Check</title>
+<title>Page Turner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  body { font-family: Arial, sans-serif; margin: 0; padding: 2em; background:#f4f4f4; }
-  .status-box { padding:20px; border-radius:8px; text-align:center; max-widthighthouse; margin:auto; }
-  .online { background:#d4edda; color:#155724; }
-  .offline { background:#f8d7da; color:#721c24; }
-  button { padding:10px Angehör; margin-top:1em; }
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f0f8ff; /* soft blue */
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        text-align: center;
+        padding: 0 20px;
+    }
+    h1 {
+        font-size: 3.5rem;
+        margin-bottom: 0.5rem;
+        color: #005f99;
+    }
+    p {
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.4;
+    }
+    .btn {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        color: #fff;
+        background-color: #005f99;
+        border: none;
+        border-radius: 0.3rem;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+ dónde
+    }
+    .btn:hover {
+        background-color: #004880;
+    }
+    @media (max-width: 600px) {
+        h1 { font-size: 2.5rem; }
+        p { font-size: 1rem; }
+        .btn { font-size: 0.9rem; }
+    }
 </style>
 </head>
 <body>
-<div id="status" class="status-box offline">
-  <h2 id="message">Checking connectivity…</h2>
-</div>
-<button onclick="manualCheck()">Refresh</button>
-
-<script>
-function updateStatus(isOnline) {
-  const statusDiv = document.getElementById('status');
-  const message = document.getElementById('message');
-  if (isOnline) {
-    statusDiv.className = 'status-box online';
-    message.textContent = '✅ You are online';
-  } else {
-    statusDiv.className = 'status-box offline';
-    message.textContent = '❌ You are offline';
-  }
-}
-
-function checkConnection() {
-  // Try fetching a lightweight resource
-  fetch('https://api.ipify.org?format=json', { method: 'GET', mode: 'no-cors', cache: 'no-store' })
-    .then(() => updateStatus(true))
-    .catch(() => updateStatus(false));
-}
-
-function manualCheck() {
-  updateStatus(false); // reset message
-  checkConnection();
-}
-
-window.addEventListener('online', () => updateStatus(true));
-window.addEventListener('offline', () => updateStatus(false));
-
-document.addEventListener('DOMContentLoaded', () => {
-  updateStatus(navigator.onLine);
-  checkConnection();
-});
-</script>
+    <div>
+        <h1>Page Turner</h1>
+        <p>At Page Turner, we love books. Every story we hold feels like a friend waiting to be discovered.</p>
+        <a href="#" class="btn">Browse Our Collection</a>
+    </div>
 </body>
 </html>
