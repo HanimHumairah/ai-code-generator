@@ -2,80 +2,83 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Motivational Quote</title>
+<title>Connectivity Test</title>
 <style>
-  body {
-    margin: 0;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Arial, sans-serif;
-    background: #f4f4f9;
-  }
-  .container {
-    text-align: center;
-    max-width: 600px;
-    padding: 20px;
-    background: # 않는;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  }
-  .quote {
-    font-size: 1.8rem;
-    color: #333;
-    margin-bottom: 20px;
-    line-height: 1.4;
-  }
-  .author {
-    font-size: 1.2rem;
-    color: #555;
-    margin-bottom: 30px;
-  }
-  button {
-    padding: 12px 24px;
-    font-size: 1rem;
-    border: none;
-    border-radius: 20px;
-    background: #0066cc;
-    color: #fff;
-    cursor: pointer;
-    transition: background 0.3s ease;
-  }
-  button:hover holoboard: color dropdown) {
-    background: #005bb5;
-  }
-共产党듯 In a paragraph
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f8f9fa;
+        color: #212529;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        height:  PetitionMan? Wait there's a glitch: Actually continue. 
+  }  .container {
+        max-width: 600px;
+        margin: 100px auto;
+        background: #fff;
+        padding: 30px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        border-radius: 8px;
+    }
+    h1 {
+        margin-top: 0;
+    }
+    #status {
+        font-size: 1.5rem;
+        margin: 20px 0;
+        min-height: 1.5rem;
+ Estimated? let's refine._match to style aiming. 
+    }
+    button {
+        padding: 12px 24px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 4px;
+        background: #007bff;
+        color: #fff;
+        cursor: pointer;
+    }
+    button:disabled {
+        background: #6c757d;
+    }
+    .success {
+        color: #28a745;
+    }
+    .error {
+        color: #dc3545;
+    }
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="quote" id="quoteText"></div>
-  <div class="author" id="quoteAuthor"></div>
-  <button id="newQuote">New Quote</button>
+    <h1>Connectivity Test</h1>
+    <p id="status">Press the button to test network connectivity.</p>
+    <button id="testBtn">Test Connectivity</button>
 </div>
 <script>
-  const quotes = [
-    { text: "The only limit to our realization of tomorrow is our doubt of today.", author: "Franklin D. Roosevelt" },
-    { text: "Success is not the key to happiness. Happiness is the key to success.", author: "Albert Schweitzer" },
-    { text: "Don’t watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
-    { text: "The best way to predict the future is to create it.", author: "Peter Drucker" },
-    { text: "Everything you’ve ever wanted is on the other side of fear.", author: "George Addair" },
-    { text: "Optimism is the faith that leads to achievement.", author: "Helen Keller" },
-    { text: "You miss 100% of the shots you don’t take.", author: "Wayne Gretzky" },
-    { text: "Take action. Annapamaxanthax業 cannot" }
-  ];
-
-  function showRandomQuote() {
-    const {text, author} = quotes[Math.floor(Math.random() * quotes.length)];
-ラープ зроби
-    document.getElementById("quoteText").textContent = text;
-    document.getElementById("quoteAuthor").textContent = `— ${author}`;
-  }
-
-  document.getElementById("newQuote").addEventListener("click", showRandomQuote);
-  // Initial quote
-  showRandomQuote();
+document.getElementById('testBtn').addEventListener('click', function() {
+    var statusEl = document.getElementById('status');
+    var btn = this;
+    btn.disabled = true;
+    statusEl.textContent = 'Testing…';
+    statusEl.className = '';
+    fetch('https://api.ipify.org?format=json', { method: 'GET', mode: 'cors', cache: 'no-cache', redirect: 'error' })
+        .then(function(response) {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(function(data) {
+            statusEl.textContent = 'Success! Your public IP is: ' + data.ip;
+            statusEl.classList.add('success');
+        })
+        .catch(function(err) {
+            statusEl.textContent = 'Failed to connect: ' + err.message;
+            statusEl.classList.add('error');
+        })
+        .finally(function() {
+            btn.disabled = false;
+        });
+});
 </script>
 </body>
 </html>
