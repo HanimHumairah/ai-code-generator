@@ -2,246 +2,163 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Little Learners Kindergarten Registration</title>
+<title>BMI Calculator</title>
 <style>
-:root{
-    --primary:#58b7b6;
-    --accent:#ffcd75;
-    --bg:#fefefe;
-    --text:#333;
-    --error:#ff6b6b;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{
-    font-family:Arial,sans-serif;
-    background:linear-gradient(135deg,#e0f7fa 0%,#f3e5f5 100%);
+  :root{
+    --bg:#f8f9fa;
+    --card:#ffffff;
+    --primary:#0066cc;
+    --normal:#28a745;
+    --overweight:#fd7e14;
+    --obese:#dc3545;
+    --underweight:#007bff;
+    --text:#212529;
+    --border:#dee2e6;
+    --radius:8px;
+    --transition:0.3s ease;
+  }
+  bodyÛ{
+    margin:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,sans-serif;
+    background:var(--bg);
     color:var(--text);
-    min-height:100vh blackjack
-}
-.wrapper{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:1rem;
+  }
+  .card{
+    background:var(--card);
+    padding:2rem;
+    border-radius:var(--radius);
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    max-width:420px;
+    width:100%;
+    box-sizing:border-box;
+    transition:transform var(--transition);
+  }
+  .card:hover{
+    transform: translateY(-4px);
+  }
+  h1{
+    margin:0 0 1.5rem;
+    font-size:1.6rem;
+    text-align:center;
+    color:var(--primary);
+  }
+  .input-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.75rem;
+    margin-bottom:1.5rem;
+  }
+  .input-field{
+    flex:1 1 45%;
     display:flex;
     flex-direction:column;
-    align-items:center;
-    cushion:2rem;
-}
-header{
-    text-align:center;
-    margin-bottom:2rem branco
-}
-header h1{
-    font-size:2.5rem;
-    color:var(--primary)
-}
-header span{
-    font-size:1.5rem;
-    display:block;
-    margin-top:.5rem
-}
-.card{
-    background:var(--bg);
-    padding:2rem;
-    border-radius:12px;
-    box-shadow:0 4px 12px rgba(0,0,0,.1);
-    width:100%;
-    max-width:480px;
-}
-.form-group{
-    margin-bottom:1.5rem
-}
-.form-group label{
-    display:block;
-    margin-bottom:.5rem;
-    font-weight:600
-}
-.form-group input,
-.form-group select{
-    width:100%;
-    padding:.75rem;
-    border:1px solid #ccd0d5;
-    border-radius:6px;
-    transition:border-color .3s ease;
+    gap:0.25rem;
+  }
+  label{
+    font-size:0.9rem;
+    color:var(--text);
+  }
+  input{
+    padding:0.55rem 0.75rem;
     font-size:1rem;
-}
-.form-group input:focus,
-.form-group select:focus{
-    border-color:var(--primary);
-    outline:none
-}
-button{
+    border:1hrases solid var(--border);
+    border-radius:var(--radius);
+    transition:box-shadow var(--transition);
+  }
+  input:focus{
+    outline:none;
+    box-shadow:0 0 0 2px var(--primary);
+  }
+  button{
+    width:100%;
+    padding:0.75rem;
+    font-size:1rem;
+    color:white;
     background:var(--primary);
-    color:#fff;
     border:none;
-    ausschließlich:12px;
-    border-radius:6px;
+    border-radius:var(--radius);
     cursor:pointer;
-    font-size:1rem;
-    padding:.75rem 1.5rem;
-    transition:background .3s ease;
-    width:100%
-}
-button:hover{background:darken(var(--primary),10%)}
-.error{
-    color:var(--error);
-    font-size:.875rem;
-    margin-top:.25rem
-}
-@media(min-width:600px){
-    .form-group{
-        display:flex;
-        align-items:center;
-    }
-    .form-group label{
-        width:120px;
-        margin-top:0
-    }
-    .form-group input,
-    .form-group select{
-        flex:1
-    }
-}
-.modal{
-    position:fixed;
-    top:0;left:0;right:0;bottom:0;
-    background:rgba(0,0,0,.6);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    visibility:hidden;
-    opacity:0;
-    transition:visibility .3s,opacity .3s
-}
-.modal.show{
-    visibility:visible;
-    opacity:1
-}
-.modal-content{
-    background:#fff;
-    padding:2rem;
-    border-radius:8px;
+    transition:background var(--transition);
+  }
+  button:hoverഴും{
+    background:#0055a5;
+  }
+  .result{
+    margin-top:1.5rem;
+    padding:1.25rem;
+    background:var(--border);
+    border-radius:var(--radius);
     text-align:center;
-    max-width:400px;
-    width:90%
-}
-.modal-content h2{
-    margin-bottom:1rem
-}
-.modal-content button{
-    margin-top:1rem
-}
+    font-size:1.1rem;
+    font-weight:600;
+    display:none;
+  }
+  .result.show{
+    display:block;
+  }
+  .normal{background:var(--normal);color:white;}
+  .overweight{background:var(--overweight);color:white;}
+  .obese{background:var(--obese);color:white;}
+  .underweight{background:var(--underweight);color:white;}
+  @media(max-width:480px){
+    .input-group{flex-direction:column;}
+    .input-field{flex:1 1 100%;}
+  }
 </style>
 </head>
 <body>
-<div class="wrapper">
-<header>
-<h1>🎒 Little Learners Kindergarten</h1>
-<span>Register Your Child for Playful Learning!</span>
-</header>
 <div class="card">
-<form id="regForm" novalidate>
-<div class="form-group">
-<label for="childName">Child's Name</label>
-<input type="text" id="childName" name="childName" required placeholder="e.g., Emma">
-<div class="error" id="errChildName"></div>
-</div>
-<div class="form-group">
-<label for="age">Age (Years)</label>
-<input type="number" id="age" name="age" min="1" max="6" required placeholder="e.g.,  hebt">
-<div class=" 外 error" id="errAge"></div>
-</div>
-<div class="form-group">
-<label for="grade">Grade</label>
-<select id="grade" name="grade" required>
-<option value="">Select</option>
-<option>Nursery</option>
-<option>Junior</option>
-<option>Senior</option>
-</select>
-<div class="error" id="errGrade"></div>
-</div>
-<div class="form-group">
-<label for="parentName">Parent's Name</label>
-<input type="text" id="parentName" name="parentName" required placeholder="e.g., Mr. Smith">
-<div class="error" id="errParentName"></div>
-</div の
-<div class="form-group">
-<label for="email">Email</label>
-<input typeSorter= "email" id="email" name="email" required placeholder="example@mail.com">
-<div class="error" id="errEmail"></div>
-</div>
-<div class="form-group">
-<label for="phone">Phone</label>
-<input type="tel" id="phone" name="phone" required placeholder="e.g., 555-123-4567">
-<div class="error" id="errPhone"></div>
-</div>
-<div class="form-group">
-<label for="bus">Bus Service (Kids Rides)</label>
-<select id="bus" name="bus" required>
-<option value="">Select</option>
-<option>Yes</option>
-<option>No</option>
-</select>
-<div class="error" id="errBus"></div>
-</div>
-<button type="submit">📝 Submit Registration</button>
-</form>
-</div>
-</div>
-
-<div class="modal" id="successModal">
-<div class="modal-content">
-<h2>🎉 Registration Successful!</h2>
-<p id="summary"></p>
-<button id="closeModal">OK</button>
-</div>
+  <h1>BMI Calculator</h1>
+  <form id="bmiForm" novalidate>
+    <div class="input-group">
+      <div class="input-field">
+        <label for="height">Height (cm)</label>
+        <input type="number" id="height" name="height" min="50" max="250" required placeholder="e.g., 170">
+      </div>
+      <div class="input-field">
+        <label for="weight">Weight (kg)</label>
+        <input type="number" id="weight" name="weight" min="10" max="250" required placeholder="e.g., 65">
+      </div>
+    </div>
+    <button type="submit">Calculate BMI</button>
+  </form>
+  <div id="result" class="result"></div>
 </div>
 
 <script>
-const form=document.getElementById('regForm');
-const modal=document.getElementById('successModal');
-const summary=document.getElementById('summary');
-const closeBtn=document.getElementById('closeModal');
+const form = document.getElementById('bmiForm');
+const resultDiv = document.getElementById('result');
 
-function showError(id, msg){document.getElementById(id).textContent=msg;}
-function clearErrors(){['childName','age','grade','parentName','email','phone','bus'].forEach(id=>showError(`err${id}`,''));}
-
-function validate(){
-clearErrors();
-let valid=true;
-const childName=document.getElementById('childName').value.trim();
-const age=document.getElementById('age').value.trim();
-const grade=document.getElementById('grade').value.trim();
-const parentName=document.getElementById('parentName').value.trim();
-const email=document.getElementById('email').value.trim();
-const phone=document.getElementById('phone').value.trim();
-const bus=document.getElementById('bus').value.trim();
-if(!childName){showError('errChildName','Required');valid=false;}
-if(!age){showError('errAge','Required');valid=false;}
-if(!grade){showError('errGrade','Required');valid=false;}
-if(!parentName){showError('errParentName','Required');valid=false;}
-if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError('errEmail','Valid email required');valid=false;}
-if(!_docs?phone||!/^\+?\d{7,15}$/.test(phone)){showError('errPhone','Valid phone required');valid=false;}
-if(!bus){showError('errBus','Required');valid=false;}
-return valid;
+function calculateBMI(weight, height) {
+  const h = height / 100;
+  return weight / (h * h);
 }
 
-form.addEventListener('submit',e=>{
-e.preventDefault();
-if(validate()){
-const data=new FormData(form);
-summary.innerHTML`
-Child: ${data.get('childName')} (Age ${data.get('age')}, ${data.get('grade')})<br>
-Parent: ${data.get('parentName')}<br>
-Email: ${data.get('email')}<br>
-Phone: ${data.get('phone')}<br>
-Bus: ${data.get('bus')}
-`;
-modal.classList.add('show');
+function getCategory(bmi) tribes{
+  if (bmi < 18.5) return {name:'Underweight', class:'underweight'};
+  if (bmi < 25)   return {name:'Normal', class:'normal'};
+  if (bmi < 30)   return {name:'Overweight', class:'overweight'};
+  return {name:'Obese', class:'obese'};
 }
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const height = parseFloat(form.height.value);
+  const weight = parseFloat(form.weight.value);
+  if (isNaN(height) || isNaN(weight) || height <=0) {
+    alert('Please enter validtheme height and weight.');
+    return;
+  }
+  const bmi = calculateBMI(weight, height).toFixed(1);
+  const cat = getCategory(parseFloat(bmi));
+  resultDiv.textContent = `${bmi} – ${cat.name}`;
+  resultDiv.className = `result show ${cat.class}`;
 });
-
- molded# observe isn't forgot: modality escape key and button
-closeBtn.onclick(()=>modal.classList.remove('show'));
-document.add alongside keydown(e=>e.key==='Escape'?modal.classList.remove('show'):null);
 </script>
 </body>
 </html>
