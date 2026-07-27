@@ -1,1646 +1,766 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VoiceDesign - Speak Your Design Into Existence</title>
-  <style>
-    :root {
-      --bg: #0a0f1a;
-      --bg-elevated: #111827;
-      --card: #1a2234;
-      --border: #2a3548;
-      --fg: #e8edf5;
-      --muted: #7a8aa0;
-      --accent: #00d4aa;
-      --accent-dim: #00d4aa33;
-      --accent-strong: #00ffcc;
-      --warn: #ff6b4a;
-      --purple: #a855f7;
-      --blue: #3b82f6;
-      --orange: #f97316;
-      --radius: 14px;
-      --radius-sm: 8px;
-      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      --shadow: 0 10px 40px -15px rgba(0,0,0,0.5);
-      --shadow-lg: 0 20px 60px -20px rgba(0,0,0,0.6);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 0.6; }
-      50% { transform: scale(1.15); opacity: 1; }
-    }
-
-    @keyframes wave {
-      0%, 100% { height: 20%; }
-      50% { height: 100%; }
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    @keyframes shimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-
-    @keyframes ringExpand {
-      0% { transform: scale(1); opacity: 0.5; }
-      100% { transform: scale(2.5); opacity: 0; }
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      line-height: 1.6;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: 
-        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
-        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(168, 85, 247, 0.06) 0%, transparent 50%),
-        radial-gradient(ellipse 50% 30% at 50% 50%, rgba(59, 130, 246, 0.04) 0%, transparent 60%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .app {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      padding: 24px;
-      max-width: 1600px;
-      width: 100%;
-      margin: 0 auto;
-      flex: 1;
-      position: relative;
-      z-index: 1;
-    }
-
-    @media (max-width: 1024px) {
-      .app { grid-template-columns: 1fr; }
-    }
-
-    /* Panel Styles */
-    .panel {
-      background: linear-gradient(145deg, var(--card) 0%, var(--bg-elevated) 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      height: fit-content;
-      max-height: calc(100vh - 48px);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      animation: fadeInUp 0.6s ease-out backwards;
-    }
-
-    .panel:nth-child(2) { animation-delay: 0.1s; }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .panel-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .panel-title svg { color: var(--accent); }
-
-    .status-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 100px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      transition: var(--transition);
-    }
-
-    .status-badge.idle { background: var(--border); color: var(--muted); }
-    .status-badge.listening { background: var(--accent-dim); color: var(--accent); animation: pulse 1.5s ease-in-out infinite; }
-    .status-badge.processing { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
-    .status-badge.error { background: rgba(255, 107, 74, 0.2); color: var(--warn); }
-
-    .status-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: currentColor;
-    }
-
-    .status-badge.listening .status-dot { animation: pulse 1s ease-in-out infinite; }
-
-    /* Voice Visualizer */
-    .voice-visualizer {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 60px;
-      margin-bottom: 24px;
-    }
-
-    .voice-bar {
-      width: 6px;
-      background: linear-gradient(180deg, var(--accent) 0%, var(--purple) 100%);
-      border-radius: 3px;
-      transform-origin: bottom;
-      transform: scaleY(0.1);
-      transition: transform 0.1s ease-out;
-    }
-
-    .voice-visualizer.active .voice-bar { animation: wave 0.8s ease-in-out infinite; }
-    .voice-visualizer.active .voice-bar:nth-child(2) { animation-delay: 0.1s; }
-    .voice-visualizer.active .voice-bar:nth-child(3) { animation-delay: 0.2s; }
-    .voice-visualizer.active .voice-bar:nth-child(4) { animation-delay: 0.3s; }
-    .voice-visualizer.active .voice-bar:nth-child(5) { animation-delay: 0.4s; }
-
-    .mic-button {
-      width: 80px; height: 80px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, var(--accent) 0%, #00b894 100%);
-      color: var(--bg);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 24px;
-      transition: var(--transition);
-      box-shadow: 0 8px 30px -10px rgba(0, 212, 170, 0.5);
-      position: relative;
-    }
-
-    .mic-button::before {
-      content: '';
-      position: absolute;
-      inset: -4px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent) 0%, #00b894 100%);
-      opacity: 0;
-      animation: ringExpand 2s ease-out infinite;
-    }
-
-    .mic-button:hover { transform: scale(1.05); box-shadow: 0 12px 40px -10px rgba(0, 212, 170, 0.6); }
-    .mic-button:active { transform: scale(0.95); }
-    .mic-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-    .mic-button.listening { background: linear-gradient(135deg, var(--warn) 0%, #e85d3a 100%); box-shadow: 0 8px 30px -10px rgba(255, 107, 74, 0.5); }
-    .mic-button.listening::before { background: linear-gradient(135deg, var(--warn) 0%, #e85d3a 100%); }
-
-    .mic-button svg { width: 32px; height: 32px; transition: var(--transition); }
-    .mic-button.listening svg { animation: pulse 0.5s ease-in-out infinite; }
-
-    .transcript-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 20px;
-      min-height: 100px;
-      font-size: 1rem;
-      line-height: 1.7;
-      color: var(--fg);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .transcript-box::before {
-      content: 'Say something like: "Dark landing page with hero, teal accents, rounded cards"';
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    .transcript-box.has-content::before { display: none; }
-
-    .transcript-text { word-wrap: break-word; }
-
-    .transcript-interim { color: var(--accent); opacity: 0.7; font-style: italic; }
-
-    .command-history {
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 200px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      color: var(--muted);
-      transition: var(--transition);
-      cursor: pointer;
-    }
-
-    .history-item:hover { border-color: var(--accent); color: var(--fg); transform: translateX(4px); }
-    .history-item .tag { font-size: 0.7rem; padding: 2px 8px; border-radius: 100px; background: var(--accent-dim); color: var(--accent); }
-
-    /* Preview Panel */
-    .preview-wrapper {
-      position: relative;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .preview-header-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: auto;
-      padding-top: 16px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border-radius: var(--radius-sm);
-      font-size: 0.875rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: var(--transition);
-      text-decoration: none;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent) 0%, #00b894 100%);
-      color: var(--bg);
-      border-color: transparent;
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px -10px rgba(0, 212, 170, 0.5); }
-    .btn-secondary {
-      background: transparent;
-      color: var(--fg);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
-    .btn-ghost { background: transparent; color: var(--muted); border-color: transparent; }
-    .btn-ghost:hover { color: var(--fg); background: var(--border); }
-
-    .preview-frame {
-      flex: 1;
-      background: white;
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow-lg);
-      position: relative;
-      min-height: 500px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .preview-frame::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 28px;
-      background: linear-gradient(90deg, #ff5f57 14px, transparent 14px) 16px center / 28px 28px,
-                  linear-gradient(90deg, #ffbd2e 14px, transparent 14px) 16px center / 28px 28px,
-                  linear-gradient(90deg, #28ca42 14px, transparent 14px) 16px center / 28px 28px;
-      background-repeat: no-repeat;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    #preview-iframe {
-      flex: 1;
-      border: none;
-      width: 100%;
-      background: white;
-    }
-
-    .preview-placeholder {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      color: var(--muted);
-      text-align: center;
-      padding: 40px;
-      background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%);
-    }
-
-    .preview-placeholder svg { width: 80px; height: 80px; opacity: 0.4; animation: float 3s ease-in-out infinite; }
-
-    /* Code Panel (collapsible) */
-    .code-panel {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: var(--bg-elevated);
-      border-top: 1px solid var(--border);
-      border-radius: var(--radius) var(--radius) 0 0;
-      max-height: 50vh;
-      transform: translateY(100%);
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 100;
-      box-shadow: 0 -10px 40px -20px rgba(0,0,0,0.5);
-    }
-
-    .code-panel.open { transform: translateY(0); }
-
-    .code-panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      cursor: grab;
-    }
-
-    .code-panel-header:active { cursor: grabbing; }
-
-    .code-tabs { display: flex; gap: 4px; }
-
-    .code-tab {
-      padding: 8px 16px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      border-radius: var(--radius-sm);
-      transition: var(--transition);
-    }
-    .code-tab.active { color: var(--accent); background: var(--accent-dim); }
-    .code-tab:hover:not(.active) { color: var(--fg); background: var(--border); }
-
-    .code-content {
-      padding: 20px 24px;
-      max-height: calc(50vh - 60px);
-      overflow: auto;
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      font-size: 0.8rem;
-      line-height: 1.6;
-      background: #0d1117;
-      border-radius: 0 0 var(--radius) var(--radius);
-    }
-
-    .code-line { display: block; padding: 2px 0; }
-    .code-comment { color: #6a7a8a; }
-    .code-keyword { color: #c792ea; }
-    .code-string { color: #c3e88d; }
-    .code-function { color: #82aaff; }
-    .code-number { color: #f78c6c; }
-    .code-tag { color: #ffcb6b; }
-    .code-attr { color: #ffcb6b; }
-    .code-class { color: #82aaff; }
-
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 24px; right: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 200;
-      pointer-events: none;
-    }
-
-    .toast {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-lg);
-      animation: fadeInUp 0.3s ease-out;
-      pointer-events: auto;
-      min-width: 280px;
-    }
-    .toast.success { border-color: var(--accent); }
-    .toast.error { border-color: var(--warn); }
-    .toast.info { border-color: var(--blue); }
-
-    /* Examples */
-    .examples-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .example-card {
-      padding: 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: var(--transition);
-      text-align: left;
-    }
-    .example-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
-    .example-card .label { font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
-    .example-card .desc { font-size: 0.75rem; color: var(--muted); }
-
-    /* Settings */
-    .settings-toggle {
-      background: none; border: none; color: var(--muted); cursor: pointer;
-      padding: 8px; border-radius: var(--radius-sm); transition: var(--transition);
-    }
-    .settings-toggle:hover { color: var(--fg); background: var(--border); }
-
-    .settings-panel {
-      position: absolute;
-      top: 100%; right: 0;
-      margin-top: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      min-width: 220px;
-      box-shadow: var(--shadow-lg);
-      opacity: 0; visibility: hidden; transform: translateY(-8px);
-      transition: var(--transition);
-      z-index: 50;
-    }
-    .settings-panel.open { opacity: 1; visibility: visible; transform: translateY(0); }
-
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
-    .setting-row:not(:last-child) { border-bottom: 1px solid var(--border); }
-    .setting-label { font-size: 0.85rem; }
-    .toggle { position: relative; width: 44px; height: 26px; background: var(--border); border-radius: 100px; cursor: pointer; transition: var(--transition); }
-    .toggle.active { background: var(--accent); }
-    .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: var(--transition); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-    .toggle.active::after { left: 21px; }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .app { padding: 16px; gap: 16px; }
-      .panel { padding: 20px; }
-      .mic-button { width: 70px; height: 70px; }
-      .mic-button svg { width: 28px; height: 28px; }
-    }
-
-    /* Reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-    }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VoiceDesign">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22VoiceDesign%22,%22short_name%22:%22VoiceDesign%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%231a1a2e%22,%22theme_color%22:%22%231a1a2e%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%8E%99%3C%2Ftext%3E%3C%2Fsvg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image%2Fsvg%2Bxml%22}]}">
+<title>VoiceDesign</title>
+<style>
+:root{--bg:#1a1a2e;--fg:#eaeaea;--muted:#888;--acc:#00d4aa;--acc2:#ff6b6b;--card:#232342;--border:#333;--input:#16162a;--radius:12px;--shadow:0 8px 32px rgba(0,0,0,.3);--mono:'ui-monospace',SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+@media(prefers-color-scheme:light){:root{--bg:#f5f5f0;--fg:#1a1a2e;--muted:#666;--acc:#00a888;--acc2:#d44;--card:#fff;--border:#ddd;--input:#fff;--shadow:0 8px 32px rgba(0,0,0,.1)}}
+[data-theme=light]{--bg:#f5f5f0;--fg:#1a1a2e;--muted:#666;--acc:#00a888;--acc2:#d44;--card:#fff;--border:#ddd;--input:#fff;--shadow:0 8px 32px rgba(0,0,0,.1)}
+[data-theme=dark]{--bg:#1a1a2e;--fg:#eaeaea;--muted:#888;--acc:#00d4aa;--acc2:#ff6b6b;--card:#232342;--border:#333;--input:#16162a;--shadow:0 8px 32px rgba(0,0,0,.3)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--fg);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#error-overlay{position:fixed;inset:0;background:rgba(20,0,0,.95);color:#ff6b6b;padding:24px;z-index:9999;display:none;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.6}
+#error-overlay h2{margin-bottom:12px;font-size:18px}
+#error-overlay pre{white-space:pre-wrap;word-break:break-word}
+.app{display:grid;grid-template-rows:auto 1fr auto;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap}
+header h1{font-size:1.25rem;font-weight:600;display:flex;align-items:center;gap:8px}
+header h1::before{content:'🎙️';font-size:1.5rem}
+.header-actions{display:flex;gap:8px;align-items:center}
+main{display:grid;grid-template-columns:1fr;gap:16px;padding:16px;overflow:hidden}
+@media(min-width:768px){main{grid-template-columns:1fr 1fr;align-items:start}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.1);flex-wrap:wrap;gap:8px}
+.panel-header h2{font-size:.9rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.panel-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+textarea{flex:1;min-height:120px;background:var(--input);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--sans);font-size:1rem;color:var(--fg);resize:vertical;outline:none;transition:border-color .2s}
+textarea:focus{border-color:var(--acc)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.select-wrap{flex:1;min-width:140px}
+select{width:100%;background:var(--input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:var(--sans);font-size:.9rem;color:var(--fg);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:40px}
+button{background:var(--acc);color:#000;border:none;border-radius:8px;padding:10px 16px;font-family:var(--sans);font-size:.9rem;font-weight:600;cursor:pointer;transition:transform .1s,opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px}
+button:hover{opacity:.9;transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.secondary{background:var(--border);color:var(--fg)}
+button.danger{background:var(--acc2);color:#fff}
+.mic-btn{width:72px;height:72px;border-radius:50%;background:var(--acc);color:#000;border:none;font-size:1.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;box-shadow:var(--shadow);transition:transform .1s,box-shadow .2s}
+.mic-btn:disabled{opacity:.5;cursor:not-allowed}
+.mic-btn.listening{animation:pulse 1.5s ease-in-out infinite;background:var(--acc2);color:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.7)}50%{box-shadow:0 0 0 16px rgba(255,107,107,0)}}
+.mic-btn.processing{background:var(--muted);color:var(--fg);animation:none}
+.mic-meter{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:60px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;display:none}
+.mic-btn.listening .mic-meter{display:block}
+.mic-meter span{display:block;height:100%;background:var(--acc2);width:0%;transition:width .05s linear}
+.voice-status{font-size:.8rem;color:var(--muted);text-align:center;min-height:20px}
+.voice-hint{font-size:.75rem;color:var(--muted);text-align:center}
+.preview-wrap{position:relative;flex:1;min-height:300px;background:var(--input);border-radius:8px;overflow:hidden}
+#iframe{width:100%;height:100%;border:none;background:white}
+.viewport-toolbar{display:flex;gap:8px;padding:8px;border-top:1px solid var(--border);background:rgba(0,0,0,.05);flex-wrap:wrap}
+.viewport-btn{padding:6px 12px;font-size:.75rem;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--fg);cursor:pointer}
+.viewport-btn.active{background:var(--acc);border-color:var(--acc);color:#000}
+.code-toolbar{display:flex;gap:8px;padding:8px;border-top:1px solid var(--border);background:rgba(0,0,0,.05);flex-wrap:wrap}
+.code-view{flex:1;font-family:var(--mono);font-size:.8rem;line-height:1.6;background:var(--input);border-radius:8px;overflow:auto;min-height:300px;padding:12px;white-space:pre;tab-size:2}
+.code-view .tag{color:#ff79c6}
+.code-view .attr{color:#50fa7b}
+.code-view .val{color:#f1fa8c}
+.code-view .comment{color:#6272a4}
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto}
+.history-item{background:var(--input);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:background .2s}
+.history-item:hover{background:rgba(0,212,170,.1)}
+.history-item .meta{font-size:.75rem;color:var(--muted);margin-bottom:4px;display:flex;gap:12px;flex-wrap:wrap}
+.history-item .prompt{font-size:.85rem;color:var(--fg);white-space:pre-wrap;word-break:break-word}
+.settings-grid{display:grid;gap:16px}
+.setting-group{display:flex;flex-direction:column;gap:8px}
+.setting-group label{font-size:.85rem;color:var(--muted)}
+.setting-group input[type=text],.setting-group input[type=password]{background:var(--input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:var(--sans);font-size:1rem;color:var(--fg)}
+.setting-group .hint{font-size:.75rem;color:var(--muted)}
+.toggle{display:flex;align-items:center;gap:12px}
+.toggle input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:24px;z-index:100;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.modal.open{opacity:1;visibility:visible}
+.modal-content{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;max-width:500px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.modal-content h3{margin-bottom:16px;font-size:1.1rem}
+.modal-content .btn-row{display:flex;gap:12px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 20px;box-shadow:var(--shadow);z-index:200;opacity:0;transform:translateX(-50%) translateY(20px);transition:opacity .3s,transform .3s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.footer{padding:16px;text-align:center;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);background:var(--card)}
+.footer a{color:var(--acc);text-decoration:none}
+.footer a:hover{text-decoration:underline}
+.hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
 </head>
 <body>
-  <div class="app">
-    <!-- Control Panel -->
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-          VoiceDesign
-        </div>
-        <div class="status-badge idle" id="statusBadge">
-          <span class="status-dot"></span>
-          <span id="statusText">Idle</span>
-        </div>
-      </div>
+<div id="error-overlay" role="alert" aria-live="assertive"><h2>⚠️ Application Error</h2><pre id="error-content"></pre></div>
+<div class="app">
+<header>
+<h1>VoiceDesign</h1>
+<div class="header-actions">
+<button id="theme-btn" class="secondary" aria-label="Toggle theme" title="Toggle theme (T)">🌙</button>
+<button id="settings-btn" class="secondary" aria-label="Settings" title="Settings (S)">⚙️</button>
+<button id="history-btn" class="secondary" aria-label="History" title="History (H)">📜</button>
+</div>
+</header>
+<main>
+<section class="panel" aria-labelledby="input-heading">
+<div class="panel-header"><h2 id="input-heading">Describe Your Page</h2></div>
+<div class="panel-body">
+<textarea id="prompt" placeholder="Describe the webpage you want... e.g. 'A coffee shop landing page with hero, menu grid, and contact form, warm earthy colors'" aria-label="Page description"></textarea>
+<div class="row">
+<div class="select-wrap"><label for="lang" class="sr-only">Language</label><select id="lang" aria-label="Recognition language"></select></div>
+<div class="select-wrap"><label for="model" class="sr-only">Model</label><select id="model" aria-label="AI model"></select></div>
+</div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<button id="mic-btn" class="mic-btn" aria-label="Start voice input" aria-pressed="false" title="Hold to speak (Space)"><span>🎤</span><div class="mic-meter"><span id="mic-level"></span></div></button>
+<div style="flex:1;min-width:120px">
+<div id="voice-status" class="voice-status" aria-live="polite"></div>
+<div id="voice-hint" class="voice-hint hidden">Voice input isn't supported in this browser — type your description below.</div>
+</div>
+</div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<button id="generate-btn" class="danger" style="flex:1" disabled>Generate</button>
+<button id="abort-btn" class="secondary hidden" style="flex:1">Abort</button>
+</div>
+</div>
+</section>
+<section class="panel" aria-labelledby="preview-heading" style="position:relative">
+<div class="panel-header"><h2 id="preview-heading">Preview</h2><div class="viewport-toolbar" id="viewport-toolbar" role="group" aria-label="Viewport size"></div></div>
+<div class="panel-body" style="padding:0">
+<div class="preview-wrap"><iframe id="iframe" sandbox="allow-scripts" title="Generated preview"></iframe></div>
+<div class="code-toolbar" id="code-toolbar" style="display:none" role="group" aria-label="Code actions"></div>
+<pre class="code-view" id="code-view" aria-label="Generated code" spellcheck="false"></pre>
+</section>
+</main>
+<footer class="footer">Press <kbd>Ctrl/Cmd+Enter</kbd> to generate · <kbd>Space</kbd> to toggle mic · <kbd>Esc</kbd> to abort · <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get API Key</a> · <a href="https://github.com" target="_blank" rel="noopener">Source</a></footer>
+</div>
+<div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+<div class="modal-content">
+<h3 id="settings-title">Settings</h3>
+<div class="settings-grid">
+<div class="setting-group">
+<label for="api-key">OpenRouter API Key</label>
+<input type="password" id="api-key" placeholder="sk-or-v1-..." autocomplete="off" aria-describedby="key-hint">
+<div id="key-hint" class="hint">Stored locally in your browser. Never deployed publicly. <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get a key</a>.</div>
+</div>
+<div class="setting-group">
+<label class="toggle"><input type="checkbox" id="show-key"> Show key</label>
+</div>
+<div class="setting-group">
+<button id="clear-key" class="secondary danger">Clear Key</button>
+</div>
+<div class="setting-group">
+<label class="toggle"><input type="checkbox" id="dark-mode" checked> Dark mode</label>
+</div>
+</div>
+<div class="btn-row"><button class="secondary" id="close-settings">Close</button></div>
+</div>
+</div>
+<div class="modal" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+<div class="modal-content">
+<h3 id="history-title">Generation History</h3>
+<div class="history-list" id="history-list" role="list"></div>
+<div class="btn-row"><button class="secondary" id="close-history">Close</button></div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+// ===== CONFIG =====
+const CONFIG = {
+  MODEL_FETCH_URL: 'https://openrouter.ai/api/v1/models',
+  API_URL: 'https://openrouter.ai/api/v1/chat/completions',
+  DEFAULT_LANG: 'en-US',
+  LANGUAGES: [
+    {code:'en-US',name:'English (US)'},{code:'ms-MY',name:'Malay'},{code:'ar-SA',name:'Arabic (SA)'},
+    {code:'es-ES',name:'Spanish'},{code:'fr-FR',name:'French'},{code:'zh-CN',name:'Chinese (Simplified)'},{code:'hi-IN',name:'Hindi'}
+  ],
+  MAX_RETRIES: 3,
+  BACKOFF_BASE: 1500,
+  HISTORY_LIMIT: 10,
+  SYSTEM_PROMPT: `You are an expert frontend developer. Generate ONE complete, self-contained HTML document with:
+- All CSS in a single <style> tag, all JS in a single <script> tag at end of body
+- No external resources except Google Fonts (fonts.googleapis.com)
+- No external images — use CSS gradients, shapes, or inline SVG for all visuals
+- Modern, polished, responsive design: flexbox/grid, cohesive palette, generous spacing, hover/tap states, smooth transitions
+- Semantic HTML, accessible contrast, mobile-first responsive
+- Placeholder imagery via CSS gradients or inline SVG only
+- Return ONLY the raw HTML, no markdown fences, no commentary`
+};
 
-      <div class="voice-visualizer" id="voiceVisualizer">
-        <div class="voice-bar" style="animation-delay: 0s"></div>
-        <div class="voice-bar" style="animation-delay: 0.1s"></div>
-        <div class="voice-bar" style="animation-delay: 0.2s"></div>
-        <div class="voice-bar" style="animation-delay: 0.3s"></div>
-        <div class="voice-bar" style="animation-delay: 0.4s"></div>
-      </div>
-
-      <button class="mic-button" id="micButton" aria-label="Start voice input" title="Click to speak (or press Space)">
-        <svg id="micIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-      </button>
-
-      <div class="transcript-box" id="transcriptBox">
-        <div class="transcript-text" id="transcriptText"></div>
-      </div>
-
-      <div class="command-history" id="commandHistory" aria-label="Command history"></div>
-
-      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
-        <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Try these examples</div>
-        <div class="examples-grid" id="examplesGrid"></div>
-      </div>
-    </div>
-
-    <!-- Preview Panel -->
-    <div class="panel preview-wrapper">
-      <div class="panel-header">
-        <div class="panel-title">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
-          Live Preview
-        </div>
-        <div style="display: flex; gap: 8px; align-items: center;">
-          <button class="settings-toggle" id="settingsToggle" aria-label="Settings" title="Settings">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-          </button>
-          <div class="settings-panel" id="settingsPanel">
-            <div class="setting-row">
-              <span class="setting-label">Auto-apply changes</span>
-              <div class="toggle active" id="toggleAutoApply" role="switch" aria-checked="true" tabindex="0"></div>
-            </div>
-            <div class="setting-row">
-              <span class="setting-label">Show generated code</span>
-              <div class="toggle" id="toggleShowCode" role="switch" aria-checked="false" tabindex="0"></div>
-            </div>
-            <div class="setting-row">
-              <span class="setting-label">High contrast mode</span>
-              <div class="toggle" id="toggleHighContrast" role="switch" aria-checked="false" tabindex="0"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="preview-frame" id="previewFrame">
-        <div class="preview-placeholder" id="previewPlaceholder">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 8h12"/><path d="M6 12h9"/><path d="M6 16h6"/></svg>
-          <p style="font-size: 1.1rem; font-weight: 500;">Your design will appear here</p>
-          <p style="font-size: 0.85rem; max-width: 280px;">Click the microphone and describe a webpage, or try an example below</p>
-        </div>
-        <iframe id="previewIframe" style="display: none;" title="Design preview" sandbox="allow-scripts allow-same-origin"></iframe>
-      </div>
-
-      <div class="preview-header-actions">
-        <button class="btn btn-secondary" id="btnRefresh" title="Refresh preview">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          Refresh
-        </button>
-        <button class="btn btn-primary" id="btnOpenCode" style="flex: 1; justify-content: center;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          View Code
-        </button>
-        <button class="btn btn-ghost" id="btnFullscreen" title="Open in new tab">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Code Panel -->
-  <div class="code-panel" id="codePanel" role="region" aria-label="Generated code">
-    <div class="code-panel-header">
-      <div class="code-tabs" id="codeTabs">
-        <button class="code-tab active" data-tab="html" role="tab" aria-selected="true">HTML</button>
-        <button class="code-tab" data-tab="css" role="tab" aria-selected="false">CSS</button>
-        <button class="code-tab" data-tab="js" role="tab" aria-selected="false">JS</button>
-      </div>
-      <button class="settings-toggle" id="codePanelClose" aria-label="Close code panel">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="code-content" id="codeContent"></div>
-  </div>
-
-  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-
-  <script>
-    // ============ DESIGN SYSTEM PROFEATURE FLAGS & CONFIG===========
-    const CONFIG = {
-      autoApply: true,
-      showCode: false,
-      highContrast: false,
-      language: 'en-US',
-      interimResults: true,
-      maxAlternatives: 1
-    };
-
-    // ============ STATE ============
-    const state = {
-      recognition: null,
-      isListening: false,
-      currentDesign: null,
-      designHistory: [],
-      codePanelOpen: false,
-      activeCodeTab: 'html'
-    };
-
-    // ============ DOM ELEMENTS ============
-    const els = {
-      micButton: document.getElementById('micButton'),
-      micIcon: document.getElementById('micIcon'),
-      statusBadge: document.getElementById('statusBadge'),
-      statusText: document.getElementById('statusText'),
-      voiceVisualizer: document.getElementById('voiceVisualizer'),
-      transcriptBox: document.getElementById('transcriptBox'),
-      transcriptText: document.getElementById('transcriptText'),
-      commandHistory: document.getElementById('commandHistory'),
-      examplesGrid: document.getElementById('examplesGrid'),
-      previewFrame: document.getElementById('previewFrame'),
-      previewPlaceholder: document.getElementById('previewPlaceholder'),
-      previewIframe: document.getElementById('previewIframe'),
-      btnRefresh: document.getElementById('btnRefresh'),
-      btnOpenCode: document.getElementById('btnOpenCode'),
-      btnFullscreen: document.getElementById('btnFullscreen'),
-      settingsToggle: document.getElementById('settingsToggle'),
-      settingsPanel: document.getElementById('settingsPanel'),
-      toggleAutoApply: document.getElementById('toggleAutoApply'),
-      toggleShowCode: document.getElementById('toggleShowCode'),
-      toggleHighContrast: document.getElementById('toggleHighContrast'),
-      codePanel: document.getElementById('codePanel'),
-      codeTabs: document.getElementById('codeTabs'),
-      codeContent: document.getElementById('codeContent'),
-      codePanelClose: document.getElementById('codePanelClose'),
-      toastContainer: document.getElementById('toastContainer')
-    };
-
-    // ============ EXAMPLE COMMANDS ============
-    const EXAMPLES = [
-      { label: 'SaaS Landing', desc: 'Dark hero, teal CTA, feature grid', cmd: 'Dark landing page with hero section, teal accent color, rounded feature cards in a grid, testimonial carousel, and footer' },
-      { label: 'Portfolio', desc: 'Minimal, light, project showcase', cmd: 'Clean light portfolio with hero, about section, project gallery with hover effects, skills tags, contact form' },
-      { label: 'Dashboard', desc: 'Sidebar, stats cards, charts area', cmd: 'Admin dashboard with dark sidebar navigation, top bar, statistics cards, chart placeholder area, data table' },
-      { label: 'Blog Post', desc: 'Article layout, reading focus', cmd: 'Blog article page with large typography, featured image, table of contents sidebar, code blocks, related posts' },
-      { label: 'E-commerce', desc: 'Product grid, cart, filters', cmd: 'E-commerce product listing with filter sidebar, product cards with ratings, add to cart buttons, pagination' },
-      { label: 'Mobile App', desc: 'Phone frame, onboarding flow', cmd: 'Mobile app landing page inside phone frame, onboarding screens carousel, download buttons, feature highlights' }
-    ];
-
-    // ============ DESIGN TOKENS ============
-    const DESIGN_TOKENS = {
-      colors: {
-        backgrounds: {
-          dark: '#0a0f1a', darkElevated: '#111827', card: '#1a2234',
-          light: '#f8fafc', lightElevated: '#ffffff', lightCard: '#f1f5f9',
-          gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-        },
-        accents: {
-          teal: '#00d4aa', purple: '#a855f7', blue: '#3b82f6',
-          orange: '#f97316', pink: '#ec4899', green: '#22c55e',
-          red: '#ef4444', yellow: '#eab308'
-        },
-        text: {
-          dark: { primary: '#e8edf5', secondary: '#7a8aa0', muted: '#4a5a6a' },
-          light: { primary: '#0f172a', secondary: '#475569', muted: '#94a3b8' }
-        }
-      },
-      spacing: { xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '32px', xxl: '48px' },
-      radius: { sm: '6px', md: '10px', lg: '16px', xl: '24px', full: '9999px' },
-      shadows: {
-        sm: '0 1px 2px rgba(0,0,0,0.05)',
-        md: '0 4px 6px -1px rgba(0,0,0,0.1)',
-        lg: '0 10px 15px -3px rgba(0,0,0,0.1)',
-        xl: '0 20px 25px -5px rgba(0,0,0,0.1)',
-        glow: '0 0 30px -5px'
-      },
-      fonts: {
-        sans: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-        mono: "'JetBrains Mono', 'Fira Code', monospace",
-        display: "'Cal Sans', 'Inter', sans-serif"
-      }
-    };
-
-    // ============ COMPONENT TEMPLATES ============
-    const COMPONENTS = {
-      hero: (opts = {}) => `
-        <section class="vd-hero" style="
-          padding: var(--space-xxl) var(--space-lg);
-          text-align: center;
-          background: ${opts.bg || 'transparent'};
-          position: relative;
-          overflow: hidden;
-        ">
-          ${opts.badge ? `<span class="vd-badge" style="display:inline-block;padding:6px 16px;border-radius:var(--radius-full);font-size:0.8rem;font-weight:600;background:${opts.accent}22;color:${opts.accent};margin-bottom:16px;">${opts.badge}</span>` : ''}
-          <h1 style="font-size:clamp(2.5rem,6vw,4rem);font-weight:800;line-height:1.1;margin-bottom:16px;color:${opts.textPrimary};letter-spacing:-0.03em;">${opts.headline || 'Build Something Amazing'}</h1>
-          <p style="font-size:clamp(1.1rem,2.5vw,1.35rem);color:${opts.textSecondary};max-width:700px;margin:0 auto 32px;line-height:1.7;">${opts.subtext || 'Create stunning interfaces with the power of your voice. Design faster, iterate instantly.'}</p>
-          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-            <button class="vd-btn vd-btn-primary" style="padding:14px 32px;border-radius:var(--radius-md);font-weight:600;border:none;cursor:pointer;background:${opts.accent};color:${opts.bg === 'light' ? '#0f172a' : '#fff'};transition:transform .2s,box-shadow .2s;">${opts.ctaPrimary || 'Get Started'}</button>
-            ${opts.ctaSecondary ? `<button class="vd-btn vd-btn-secondary" style="padding:14px 32px;border-radius:var(--radius-md);font-weight:600;border:2px solid ${opts.accent};background:transparent;color:${opts.accent};cursor:pointer;">${opts.ctaSecondary}</button>` : ''}
-          </div>
-          ${opts.illustration ? `<div class="vd-hero-illustration" style="margin-top:48px;opacity:0.8;">${opts.illustration}</div>` : ''}
-        </section>
-      `,
-      features: (opts = {}) => `
-        <section class="vd-features" style="padding:var(--space-xxl) var(--space-lg);">
-          <div style="max-width:1200px;margin:0 auto;">
-            ${opts.title ? `<div style="text-align:center;margin-bottom:48px;"><h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:700;color:${opts.textPrimary};margin-bottom:12px;">${opts.title}</h2>${opts.subtitle ? `<p style="color:${opts.textSecondary};font-size:1.1rem;">${opts.subtitle}</p>` : ''}</div>` : ''}
-            <div class="vd-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
-              ${(opts.items || []).map((item, i) => `
-                <article class="vd-card" style="
-                  background:${opts.cardBg};border:1px solid ${opts.borderColor};
-                  border-radius:var(--radius-lg);padding:32px;
-                  transition:transform .3s,box-shadow .3s,border-color .3s;
-                  position:relative;overflow:hidden;
-                " onmouseenter="this.style.transform='translateY(-8px)';this.style.boxShadow='var(--shadow-xl)';this.style.borderColor='${opts.accent}'" onmouseleave="this.style.transform='none';this.style.boxShadow='none';this.style.borderColor='${opts.borderColor}'">
-                  <div style="width:48px;height:48px;border-radius:var(--radius-md);background:${opts.accent}22;display:flex;align-items:center;justify-content:center;margin-bottom:20px;color:${opts.accent};font-size:1.5rem;">${item.icon || '◆'}</div>
-                  <h3 style="font-size:1.25rem;font-weight:600;color:${opts.textPrimary};margin-bottom:8px;">${item.title}</h3>
-                  <p style="color:${opts.textSecondary};line-height:1.6;font-size:0.95rem;">${item.desc}</p>
-                </article>
-              `).join('')}
-            </div>
-          </div>
-        </section>
-      `,
-      testimonials: (opts = {}) => `
-        <section class="vd-testimonials" style="padding:var(--space-xxl) var(--space-lg);background:${opts.bg || 'transparent'};">
-          <div style="max-width:1000px;margin:0 auto;">
-            <div style="text-align:center;margin-bottom:48px;"><h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:700;color:${opts.textPrimary};">${opts.title || 'Loved by Developers'}</h2></div>
-            <div class="vd-carousel" style="display:flex;gap:24px;overflow-x:auto;padding:16px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;">
-              ${(opts.items || []).map(item => `
-                <div class="vd-testimonial-card" style="flex:0 0 320px;scroll-snap-align:start;background:${opts.cardBg};border:1px solid ${opts.borderColor};border-radius:var(--radius-lg);padding:32px;">
-                  <div style="color:${opts.accent};font-size:1.5rem;margin-bottom:16px;">★★★★★</div>
-                  <p style="color:${opts.textPrimary};line-height:1.7;margin-bottom:24px;font-size:1rem;">"${item.quote}"</p>
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <div style="width:44px;height:44px;border-radius:50%;background:${opts.accent}33;display:flex;align-items:center;justify-content:center;color:${opts.accent};font-weight:700;font-size:1.1rem;">${item.author[0]}</div>
-                    <div><strong style="color:${opts.textPrimary};">${item.author}</strong><br><small style="color:${opts.textSecondary};">${item.role}</small></div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </section>
-      `,
-      cta: (opts = {}) => `
-        <section class="vd-cta" style="padding:var(--space-xxl) var(--space-lg);text-align:center;">
-          <div style="max-width:700px;margin:0 auto;background:${opts.cardBg};border:1px solid ${opts.borderColor};border-radius:var(--radius-xl);padding:48px;position:relative;overflow:hidden;">
-            <h2 style="font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:700;color:${opts.textPrimary};margin-bottom:16px;">${opts.title || 'Ready to Start?'}</h2>
-            <p style="color:${opts.textSecondary};margin-bottom:28px;font-size:1.1rem;">${opts.subtext || 'Join thousands of designers already using VoiceDesign.'}</p>
-            <button class="vd-btn vd-btn-primary" style="padding:16px 40px;border-radius:var(--radius-md);font-weight:600;font-size:1rem;border:none;cursor:pointer;background:${opts.accent};color:#fff;">${opts.ctaText || 'Start Free Trial'}</button>
-          </div>
-        </section>
-      `,
-      footer: (opts = {}) => `
-        <footer class="vd-footer" style="padding:var(--space-xl) var(--space-lg);border-top:1px solid ${opts.borderColor};background:${opts.bg || 'transparent'};">
-          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;">
-            <div style="font-weight:700;color:${opts.textPrimary};font-size:1.25rem;">VoiceDesign</div>
-            <nav style="display:flex;gap:24px;">${(opts.links || []).map(l => `<a href="#" style="color:${opts.textSecondary};text-decoration:none;font-size:0.9rem;transition:color .2s;">${l}</a>`).join('')}</nav>
-            <p style="color:${opts.textMuted};font-size:0.85rem;">${opts.copyright || '© 2024 VoiceDesign. Built with voice.'}</p>
-          </div>
-        </footer>
-      `,
-      navbar: (opts = {}) => `
-        <nav class="vd-navbar" style="position:sticky;top:0;z-index:100;background:${opts.bg};border-bottom:1px solid ${opts.borderColor};backdrop-filter:blur(20px);">
-          <div style="max-width:1200px;margin:0 auto;padding:16px var(--space-lg);display:flex;justify-content:space-between;align-items:center;gap:24px;">
-            <a href="#" style="font-weight:700;font-size:1.25rem;color:${opts.textPrimary};text-decoration:none;">VoiceDesign</a>
-            <div style="display:flex;align-items:center;gap:32px;">
-              <ul style="display:flex;gap:24px;list-style:none;">${(opts.links || []).map(l => `<li><a href="#" style="color:${opts.textSecondary};text-decoration:none;font-weight:500;transition:color .2s;">${l}</a></li>`).join('')}</ul>
-              <div style="display:flex;gap:12px;">
-                <button class="vd-btn vd-btn-ghost" style="padding:10px 20px;border-radius:var(--radius-md);border:1px solid ${opts.borderColor};background:transparent;color:${opts.textSecondary};font-weight:600;cursor:pointer;">Sign In</button>
-                <button class="vd-btn vd-btn-primary" style="padding:10px 20px;border-radius:var(--radius-md);border:none;background:${opts.accent};color:#fff;font-weight:600;cursor:pointer;">Get Started</button>
-              </div>
-            </div>
-          </div>
-        </nav>
-      `,
-      stats: (opts = {}) => `
-        <section class="vd-stats" style="padding:var(--space-xl) var(--space-lg);background:${opts.bg || 'transparent'};">
-          <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;text-align:center;">
-            ${(opts.items || []).map(item => `
-              <div>
-                <div style="font-size:clamp(2.5rem,5vw,4rem);font-weight:800;color:${opts.accent};line-height:1;">${item.value}</div>
-                <div style="color:${opts.textSecondary};margin-top:8px;font-size:1rem;">${item.label}</div>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-      `,
-      pricing: (opts = {}) => `
-        <section class="vd-pricing" style="padding:var(--space-xxl) var(--space-lg);">
-          <div style="max-width:1000px;margin:0 auto;">
-            <div style="text-align:center;margin-bottom:48px;"><h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:700;color:${opts.textPrimary};">${opts.title || 'Simple Pricing'}</h2></div>
-            <div class="vd-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;">
-              ${(opts.tiers || []).map((tier, i) => `
-                <article class="vd-card" style="
-                  background:${opts.cardBg};border:1px solid ${i === 1 ? opts.accent : opts.borderColor};
-                  border-radius:var(--radius-lg);padding:32px;position:relative;
-                  ${i === 1 ? 'box-shadow:0 0 0 1px ' + opts.accent + ', var(--shadow-xl);' : ''}
-                ">
-                  ${tier.popular ? `<span style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:${opts.accent};color:#fff;padding:4px 16px;border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;">Most Popular</span>` : ''}
-                  <h3 style="font-size:1.25rem;font-weight:600;color:${opts.textPrimary};margin-bottom:8px;">${tier.name}</h3>
-                  <div style="margin-bottom:24px;"><span style="font-size:3rem;font-weight:800;color:${opts.textPrimary};">${tier.price}</span><span style="color:${opts.textSecondary};font-size:1rem;">/${tier.period}</span></div>
-                  <ul style="list-style:none;margin-bottom:32px;">${tier.features.map(f => `<li style="color:${opts.textSecondary};margin-bottom:12px;display:flex;align-items:center;gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${opts.accent}" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>${f}</li>`).join('')}</ul>
-                  <button class="vd-btn" style="width:100%;padding:14px;border-radius:var(--radius-md);font-weight:600;${i === 1 ? `background:${opts.accent};border:none;color:#fff;` : `background:transparent;border:2px solid ${opts.accent};color:${opts.accent};`}cursor:pointer;">${tier.cta}</button>
-                </article>
-              `).join('')}
-            </div>
-          </div>
-        </section>
-      `,
-      dashboard: (opts = {}) => `
-        <div class="vd-dashboard" style="display:grid;grid-template-columns:260px 1fr;min-height:100vh;background:${opts.bg};">
-          <aside style="background:${opts.sidebarBg};border-right:1px solid ${opts.borderColor};padding:24px;display:flex;flex-direction:column;">
-            <div style="font-weight:700;font-size:1.25rem;color:${opts.textPrimary};margin-bottom:32px;">${opts.brand || 'Admin'}</div>
-            <nav style="display:flex;flex-direction:column;gap:4px;flex:1;">${(opts.navItems || []).map(item => `<a href="#" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-md);color:${opts.textSecondary};text-decoration:none;transition:all .2s;${item.active ? `background:${opts.accent}22;color:${opts.accent};` : ''}">${item.icon}<span>${item.label}</span></a>`).join('')}</nav>
-            <div style="padding-top:16px;border-top:1px solid ${opts.borderColor};color:${opts.textMuted};font-size:0.85rem;">v1.0.0</div>
-          </aside>
-          <main style="padding:32px;overflow:auto;">
-            <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:16px;">
-              <div><h1 style="font-size:1.75rem;font-weight:700;color:${opts.textPrimary};">${opts.title || 'Dashboard'}</h1><p style="color:${opts.textSecondary};">${opts.subtitle || 'Overview of your metrics'}</p></div>
-              <button class="vd-btn vd-btn-primary" style="padding:12px 24px;border-radius:var(--radius-md);border:none;background:${opts.accent};color:#fff;font-weight:600;cursor:pointer;">${opts.actionText || 'New Report'}</button>
-            </header>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:32px;">${(opts.stats || []).map(s => `<div style="background:${opts.cardBg};border:1px solid ${opts.borderColor};border-radius:var(--radius-lg);padding:24px;"><div style="color:${opts.textMuted};font-size:0.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">${s.label}</div><div style="font-size:2rem;font-weight:700;color:${opts.textPrimary};">${s.value}</div><div style="color:${s.trend > 0 ? '#22c55e' : '#ef4444'};font-size:0.85rem;margin-top:8px;">${s.trend > 0 ? '↑' : '↓'} ${Math.abs(s.trend)}% vs last month</div></div>`).join('')}</div>
-            <div style="background:${opts.cardBg};border:1px solid ${opts.borderColor};border-radius:var(--radius-lg);padding:32px;min-height:300px;display:flex;align-items:center;justify-content:center;color:${opts.textMuted};">${opts.chartPlaceholder || 'Chart Area'}</div>
-          </main>
-        </div>
-      `
-    };
-
-    // ============ UTILITIES ============
-    const $ = (sel, ctx = document) => ctx.querySelector(sel);
-    const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
-
-    function showToast(message, type = 'info', duration = 4000) {
-      const toast = document.createElement('div');
-      toast.className = `toast ${type}`;
-      const icons = {
-        success: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>',
-        error: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
-        info: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
-      };
-      toast.innerHTML = `${icons[type]}<span>${message}</span>`;
-      els.toastContainer.appendChild(toast);
-      setTimeout(() => { toast.style.animation = 'fadeInUp 0.3s ease-out reverse'; setTimeout(() => toast.remove(), 300); }, duration);
-    }
-
-    function setStatus(status, text) {
-      els.statusBadge.className = `status-badge ${status}`;
-      els.statusText.textContent = text;
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-    }
-
-    function highlightCode(code, lang) {
-      // Simple syntax highlighting
-      return escapeHtml(code)
-        .replace(/^(\s*)(.+)$/gm, (m, indent, line) => {
-          let highlighted = line
-            .replace(/(\/\/.*$)/gm, '<span class="code-comment">$1</span>')
-            .replace(/\b(const|let|var|function|return|if|else|for|while|class|import|export|from|async|await|new|this)\b/g, '<span class="code-keyword">$1</span>')
-            .replace(/\b(true|false|null|undefined)\b/g, '<span class="code-keyword">$1</span>')
-            .replace(/("([^"\\]|\\.)*"|'([^'\\]|\\.)*')/g, '<span class="code-string">$1</span>')
-            .replace(/(`([^`\\]|\\.)*`)/g, '<span class="code-string">$1</span>')
-            .replace(/\b(\w+)(?=\s*\()/g, '<span class="code-function">$1</span>')
-            .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="code-number">$1</span>')
-            .replace(/(&lt;\/?)(\w+)/g, '$1<span class="code-tag">$2</span>')
-            .replace(/\s(\w+)=/g, ' <span class="code-attr">$1</span>=')
-            .replace(/class=("|')([^"']+)\1/g, 'class=$1<span class="code-class">$2</span>$1');
-          return `<div class="code-line">${indent}${highlighted}</div>`;
-        });
-    }
-
-    // ============ VOICE RECOGNITION ============
-    function initSpeechRecognition() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Speech recognition not supported in this browser', 'error');
-        els.micButton.disabled = true;
-        els.micButton.style.opacity = '0.5';
-        els.micButton.title = 'Speech recognition not supported';
-        return null;
-      }
-
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = CONFIG.interimResults;
-      recognition.lang = CONFIG.language;
-      recognition.maxAlternatives = CONFIG.maxAlternatives;
-
-      recognition.onstart = () => {
-        state.isListening = true;
-        els.micButton.classList.add('listening');
-        els.voiceVisualizer.classList.add('active');
-        setStatus('listening', 'Listening...');
-        els.transcriptBox.classList.remove('has-content');
-        els.transcriptText.innerHTML = '<span class="transcript-interim">Listening...</span>';
-      };
-
-      recognition.onresult = (event) => {
-        let finalTranscript = '';
-        let interimTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalTranscript += transcript + ' ';
-          else interimTranscript += transcript;
-        }
-        els.transcriptBox.classList.add('has-content');
-        els.transcriptText.innerHTML = escapeHtml(finalTranscript) + (interimTranscript ? `<span class="transcript-interim">${escapeHtml(interimTranscript)}</span>` : '');
-      };
-
-      recognition.onerror = (event) => {
-        console.error('Speech recognition error:', event.error);
-        if (event.error !== 'no-speech' && event.error !== 'aborted') {
-          showToast(`Recognition error: ${event.error}`, 'error');
-        }
-      };
-
-      recognition.onend = () => {
-        state.isListening = false;
-        els.micButton.classList.remove('listening');
-        els.voiceVisualizer.classList.remove('active');
-        const finalText = els.transcriptText.textContent.trim();
-        if (finalText && finalText !== 'Listening...') {
-          setStatus('processing', 'Processing...');
-          processCommand(finalText);
-        } else {
-          setStatus('idle', 'Idle');
-        }
-      };
-
-      return recognition;
-    }
-
-    function toggleListening() {
-      if (!state.recognition) return;
-      if (state.isListening) {
-        state.recognition.stop();
-      } else {
-        try {
-          state.recognition.start();
-        } catch (e) {
-          console.error('Recognition start error:', e);
-        }
-      }
-    }
-
-    // ============ COMMAND PARSER ============
-    function parseCommand(text) {
-      const lower = text.toLowerCase();
-      const design = {
-        theme: 'dark',
-        accent: 'teal',
-        components: [],
-        layout: 'landing',
-        customizations: {}
-      };
-
-      // Theme detection
-      if (/\b(dark|night|black)\b/.test(lower)) design.theme = 'dark';
-      if (/\b(light|white|bright|clean)\b/.test(lower)) design.theme = 'light';
-
-      // Accent color detection
-      const accentMap = {
-        teal: ['teal', 'cyan', 'turquoise'],
-        purple: ['purple', 'violet', 'magenta'],
-        blue: ['blue', 'azure'],
-        orange: ['orange', 'amber'],
-        pink: ['pink', 'rose', 'fuchsia'],
-        green: ['green', 'emerald'],
-        red: ['red', 'crimson'],
-        yellow: ['yellow', 'gold']
-      };
-      for (const [key, aliases] of Object.entries(accentMap)) {
-        if (aliases.some(a => new RegExp(`\\b${a}\\b`).test(lower))) {
-          design.accent = key;
-          break;
-        }
-      }
-
-      // Layout / page type detection
-      if (/\b(dashboard|admin|panel)\b/.test(lower)) design.layout = 'dashboard';
-      else if (/\b(landing|hero|marketing|saas)\b/.test(lower)) design.layout = 'landing';
-      else if (/\b(portfolio|showcase|gallery)\b/.test(lower)) design.layout = 'portfolio';
-      else if (/\b(blog|article|post)\b/.test(lower)) design.layout = 'blog';
-      else if (/\b(e.?commerce|shop|store|product)\b/.test(lower)) design.layout = 'ecommerce';
-      else if (/\b(mobile|app|phone)\b/.test(lower)) design.layout = 'mobile';
-
-      // Component detection
-      const componentKeywords = {
-        hero: ['hero', 'banner', 'headline'],
-        navbar: ['navbar', 'navigation', 'nav bar', 'header', 'menu'],
-        features: ['feature', 'features', 'benefit', 'benefits', 'card', 'cards', 'grid'],
-        stats: ['stat', 'stats', 'metric', 'metrics', 'number', 'counter'],
-        testimonials: ['testimonial', 'review', 'reviews', 'carousel', 'slider'],
-        pricing: ['pricing', 'price', 'plan', 'plans', 'tier', 'tiers'],
-        cta: ['cta', 'call to action', 'button', 'signup', 'sign up'],
-        footer: ['footer', 'bottom'],
-        chart: ['chart', 'graph', 'analytics', 'visualization']
-      };
-
-      for (const [comp, keywords] of Object.entries(componentKeywords)) {
-        if (keywords.some(k => new RegExp(`\\b${k}\\b`).test(lower))) {
-          design.components.push(comp);
-        }
-      }
-
-      // Default components based on layout
-      if (design.components.length === 0) {
-        const defaults = {
-          landing: ['navbar', 'hero', 'features', 'testimonials', 'cta', 'footer'],
-          dashboard: ['dashboard'],
-          portfolio: ['navbar', 'hero', 'features', 'footer'],
-          blog: ['navbar', 'hero', 'footer'],
-          ecommerce: ['navbar', 'hero', 'features', 'footer'],
-          mobile: ['hero', 'features', 'cta', 'footer']
-        };
-        design.components = defaults[design.layout] || defaults.landing;
-      }
-
-      // Customizations
-      if (/\b(rounded|round)\b/.test(lower)) design.customizations.radius = 'xl';
-      if (/\b(sharp|square)\b/.test(lower)) design.customizations.radius = 'sm';
-      if (/\b(shadow|depth|elevated)\b/.test(lower)) design.customizations.shadows = true;
-      if (/\b(minimal|simple|clean)\b/.test(lower)) design.customizations.minimal = true;
-      if (/\b(bold|large|big)\b/.test(lower)) design.customizations.bold = true;
-      if (/\b(gradient)\b/.test(lower)) design.customizations.gradient = true;
-      if (/\b(animation|animate|motion)\b/.test(lower)) design.customizations.animations = true;
-
-      return design;
-    }
-
-    // ============ DESIGN GENERATOR ============
-    function generateDesign(design) {
-      const tokens = DESIGN_TOKENS;
-      const isDark = design.theme === 'dark';
-      const accentColor = tokens.colors.accents[design.accent] || tokens.colors.accents.teal;
-      const textColors = isDark ? tokens.colors.text.dark : tokens.colors.text.light;
-      const bgColors = isDark ? tokens.colors.backgrounds : {
-        dark: tokens.colors.backgrounds.light,
-        darkElevated: tokens.colors.backgrounds.lightElevated,
-        card: tokens.colors.backgrounds.lightCard,
-        gradient: tokens.colors.backgrounds.gradient
-      };
-      const radius = design.customizations.radius || 'lg';
-      const radiusVal = tokens.radius[radius] || tokens.radius.lg;
-
-      const cssVars = `
-        --vd-bg: ${bgColors.dark};
-        --vd-bg-elevated: ${bgColors.darkElevated};
-        --vd-card: ${bgColors.card};
-        --vd-border: ${isDark ? '#2a3548' : '#e2e8f0'};
-        --vd-text: ${textColors.primary};
-        --vd-text-secondary: ${textColors.secondary};
-        --vd-text-muted: ${textColors.muted};
-        --vd-accent: ${accentColor};
-        --vd-accent-dim: ${accentColor}33;
-        --vd-radius: ${radiusVal};
-        --vd-radius-sm: ${tokens.radius.sm};
-        --vd-radius-md: ${tokens.radius.md};
-        --vd-radius-lg: ${tokens.radius.lg};
-        --vd-radius-xl: ${tokens.radius.xl};
-        --vd-radius-full: ${tokens.radius.full};
-        --vd-space-xs: ${tokens.spacing.xs};
-        --vd-space-sm: ${tokens.spacing.sm};
-        --vd-space-md: ${tokens.spacing.md};
-        --vd-space-lg: ${tokens.spacing.lg};
-        --vd-space-xl: ${tokens.spacing.xl};
-        --vd-space-xxl: ${tokens.spacing.xxl};
-        --vd-shadow-sm: ${tokens.shadows.sm};
-        --vd-shadow-md: ${tokens.shadows.md};
-        --vd-shadow-lg: ${tokens.shadows.lg};
-        --vd-shadow-xl: ${tokens.shadows.xl};
-        --vd-font-sans: ${tokens.fonts.sans};
-        --vd-font-mono: ${tokens.fonts.mono};
-      `.trim();
-
-      // Build component options
-      const compOpts = {
-        bg: bgColors.dark,
-        cardBg: bgColors.card,
-        borderColor: isDark ? '#2a3548' : '#e2e8f0',
-        accent: accentColor,
-        textPrimary: textColors.primary,
-        textSecondary: textColors.secondary,
-        textMuted: textColors.muted
-      };
-
-      // Generate HTML sections
-      const sections = design.components.map(comp => {
-        const fn = COMPONENTS[comp];
-        if (!fn) return '';
-        // Customize per component
-        const opts = { ...compOpts };
-        if (comp === 'hero') {
-          opts.headline = design.customizations.bold ? 'Build Something Extraordinary' : 'Build Something Amazing';
-          opts.subtext = 'Create stunning interfaces with the power of your voice. Design faster, iterate instantly.';
-          opts.badge = 'NEW';
-          opts.ctaPrimary = 'Start Free Trial';
-          opts.ctaSecondary = 'Watch Demo';
-          opts.illustration = design.customizations.gradient ? '<svg viewBox="0 0 400 200" style="width:100%;max-width:500px;height:auto;"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="' + accentColor + '"/><stop offset="100%" stop-color="' + (design.accent === 'teal' ? '#a855f7' : '#3b82f6') + '"/></linearGradient></defs><rect width="400" height="200" rx="24" fill="url(#g)" opacity="0.3"/></svg>' : '';
-        }
-        if (comp === 'features') {
-          opts.title = 'Everything You Need';
-          opts.subtitle = 'Powerful features to help you design faster';
-          opts.items = [
-            { icon: '⚡', title: 'Lightning Fast', desc: 'Generate designs in seconds, not hours' },
-            { icon: '🎨', title: 'Beautiful by Default', desc: 'Professional aesthetics built into every component' },
-            { icon: '🔧', title: 'Fully Customizable', desc: 'Tweak every detail to match your brand' },
-            { icon: '📱', title: 'Responsive', desc: 'Looks perfect on every device automatically' },
-            { icon: '♿', title: 'Accessible', desc: 'WCAG compliant out of the box' },
-            { icon: '🚀', title: 'Export Ready', desc: 'Clean HTML, CSS, JS ready to deploy' }
-          ];
-        }
-        if (comp === 'testimonials') {
-          opts.title = 'Trusted by Thousands';
-          opts.items = [
-            { quote: 'VoiceDesign changed how our team builds UIs. We ship 3x faster.', author: 'Sarah Chen', role: 'Design Lead at Vercel' },
-            { quote: 'The most intuitive design tool I\'ve used. Just speak and it appears.', author: 'Marcus Johnson', role: 'Founder at Linear' },
-            { quote: 'Finally, a tool that understands design language, not just code.', author: 'Emily Park', role: 'Senior Designer at Notion' }
-          ];
-        }
-        if (comp === 'cta') {
-          opts.title = 'Ready to Transform Your Workflow?';
-          opts.subtext = 'Join 10,000+ designers already using VoiceDesign.';
-          opts.ctaText = 'Start Free Trial';
-        }
-        if (comp === 'footer') {
-          opts.links = ['Product', 'Pricing', 'Docs', 'Blog', 'Community'];
-          opts.copyright = '© 2024 VoiceDesign. Built with voice.';
-        }
-        if (comp === 'navbar') {
-          opts.links = ['Features', 'Pricing', 'Docs', 'Blog'];
-          opts.brand = 'VoiceDesign';
-        }
-        if (comp === 'stats') {
-          opts.items = [
-            { value: '10K+', label: 'Designers' },
-            { value: '50K+', label: 'Designs Generated' },
-            { value: '3x', label: 'Faster Workflow' },
-            { value: '99%', label: 'Satisfaction' }
-          ];
-        }
-        if (comp === 'pricing') {
-          opts.title = 'Simple, Transparent Pricing';
-          opts.tiers = [
-            { name: 'Starter', price: '$0', period: 'month', features: ['Up to 10 designs', 'Basic components', 'HTML/CSS export', 'Community support'], cta: 'Start Free', popular: false },
-            { name: 'Pro', price: '$29', period: 'month', features: ['Unlimited designs', 'All components', 'React/Vue export', 'Priority support', 'Team collaboration'], cta: 'Get Pro', popular: true },
-            { name: 'Enterprise', price: 'Custom', period: 'year', features: ['Everything in Pro', 'Custom components', 'SSO & audit logs', 'Dedicated support', 'SLA guarantee'], cta: 'Contact Sales', popular: false }
-          ];
-        }
-        if (comp === 'dashboard') {
-          opts.brand = 'VoiceDesign';
-          opts.navItems = [
-            { icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>', label: 'Dashboard', active: true },
-            { icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>', label: 'Projects', active: false },
-            { icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>', label: 'Analytics', active: false },
-            { icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>', label: 'Settings', active: false }
-          ];
-          opts.title = 'Dashboard Overview';
-          opts.subtitle = 'Track your design generation metrics';
-          opts.actionText = 'New Design';
-          opts.stats = [
-            { label: 'Total Designs', value: '247', trend: 12 },
-            { label: 'This Week', value: '23', trend: 8 },
-            { label: 'Exported', value: '189', trend: 15 },
-            { label: 'Success Rate', value: '98%', trend: 2 }
-          ];
-          opts.chartPlaceholder = '📊 Analytics Chart';
-          opts.sidebarBg = bgColors.darkElevated;
-        }
-        return fn(opts);
-      }).join('');
-
-      // Full HTML document
-      const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VoiceDesign - Generated</title>
-  <style>
-    :root { ${cssVars} }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
-    html { scroll-behavior: smooth; }
-    body { font-family: var(--vd-font-sans); background: var(--vd-bg); color: var(--vd-text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    button { font-family: inherit; }
-    .vd-btn { transition: transform .2s, box-shadow .2s, background .2s, border-color .2s; }
-    .vd-btn:hover { transform: translateY(-2px); }
-    .vd-btn:active { transform: translateY(0); }
-    .vd-btn-primary:hover { box-shadow: 0 8px 25px -10px var(--vd-accent); }
-    .vd-btn-secondary:hover { background: var(--vd-accent-dim); }
-    .vd-btn-ghost:hover { background: var(--vd-border); }
-    .vd-card:hover { transform: translateY(-8px) !important; box-shadow: var(--vd-shadow-xl) !important; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--vd-border); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--vd-text-muted); }
-    ${design.customizations.animations ? `
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    section { animation: fadeInUp 0.6s ease-out backwards; }
-    section:nth-child(2) { animation-delay: 0.1s; }
-    section:nth-child(3) { animation-delay: 0.2s; }
-    section:nth-child(4) { animation-delay: 0.3s; }
-    section:nth-child(5) { animation-delay: 0.4s; }
-    section:nth-child(6) { animation-delay: 0.5s; }
-    ` : ''}
-  </style>
-</head>
-<body>
-  ${design.layout === 'dashboard' ? sections : `
-    ${design.components.includes('navbar') ? COMPONENTS.navbar(compOpts) : ''}
-    <main>${sections}</main>
-  `}
-  <script>
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(a => {
-      a.addEventListener('click', e => {
-        e.preventDefault();
-        document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
-      });
-    });
-    // Button ripple effect
-    document.querySelectorAll('.vd-btn').forEach(btn => {
-      btn.addEventListener('click', function(e) {
-        const r = document.createElement('span');
-        r.style.cssText = 'position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);transform:scale(0);animation:ripple .6s linear;pointer-events:none;';
-        const rect = this.getBoundingClientRect();
-        r.style.left = e.clientX - rect.left + 'px';
-        r.style.top = e.clientY - rect.top + 'px';
-        r.style.width = r.style.height = Math.max(rect.width, rect.height) + 'px';
-        this.style.position = 'relative';
-        this.style.overflow = 'hidden';
-        this.appendChild(r);
-        setTimeout(() => r.remove(), 600);
-      });
-    });
-    const style = document.createElement('style');
-    style.textContent = '@keyframes ripple { to { transform: scale(4); opacity: 0; } }';
-    document.head.appendChild(style);
-  <\/script>
-</body>
-</html>`;
-
-      // CSS for code panel
-      const css = `:root {
-  ${cssVars}
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+// ===== ERROR OVERLAY =====
+class ErrorOverlay {
+  static init() {
+    window.addEventListener('error', e => this.show(e.message, e.stack));
+    window.addEventListener('unhandledrejection', e => this.show(e.reason?.message || String(e.reason), e.reason?.stack));
+  }
+  static show(msg, stack) {
+    const overlay = document.getElementById('error-overlay');
+    const content = document.getElementById('error-content');
+    content.textContent = `${msg}\n\n${stack || 'No stack trace'}`;
+    overlay.style.display = 'block';
   }
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: var(--vd-font-sans);
-  background: var(--vd-bg);
-  color: var(--vd-text);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-
-a {
-  color: inherit;
-}
-
-button {
-  font-family: inherit;
-}
-
-.vd-btn {
-  transition: transform .2s, box-shadow .2s, background .2s, border-color .2s;
-}
-
-.vd-btn:hover {
-  transform: translateY(-2px);
-}
-
-.vd-btn:active {
-  transform: translateY(0);
-}
-
-.vd-btn-primary:hover {
-  box-shadow: 0 8px 25px -10px var(--vd-accent);
-}
-
-.vd-btn-secondary:hover {
-  background: var(--vd-accent-dim);
-}
-
-.vd-btn-ghost:hover {
-  background: var(--vd-border);
-}
-
-.vd-card:hover {
-  transform: translateY(-8px) !important;
-  box-shadow: var(--vd-shadow-xl) !important;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--vd-border);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--vd-text-muted);
-}
-
-${design.customizations.animations ? `
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-section {
-  animation: fadeInUp 0.6s ease-out backwards;
-}
-
-section:nth-child(2) { animation-delay: 0.1s; }
-section:nth-child(3) { animation-delay: 0.2s; }
-section:nth-child(4) { animation-delay: 0.3s; }
-section:nth-child(5) { animation-delay: 0.4s; }
-section:nth-child(6) { animation-delay: 0.5s; }
-` : ''}`;
-
-      // JS for code panel
-      const js = `// VoiceDesign Generated Interactions
-
-// Smooth scroll for anchor links
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    e.preventDefault();
-    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
-  });
-});
-
-// Button ripple effect
-document.querySelectorAll('.vd-btn').forEach(btn => {
-  btn.addEventListener('click', function(e) {
-    const r = document.createElement('span');
-    r.style.cssText = 'position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);transform:scale(0);animation:ripple .6s linear;pointer-events:none;';
-    const rect = this.getBoundingClientRect();
-    r.style.left = e.clientX - rect.left + 'px';
-    r.style.top = e.clientY - rect.top + 'px';
-    r.style.width = r.style.height = Math.max(rect.width, rect.height) + 'px';
-    this.style.position = 'relative';
-    this.style.overflow = 'hidden';
-    this.appendChild(r);
-    setTimeout(() => r.remove(), 600);
-  });
-});
-
-const style = document.createElement('style');
-style.textContent = '@keyframes ripple { to { transform: scale(4); opacity: 0; } }';
-document.head.appendChild(style);`;
-
-      return { html, css, js, cssVars };
-    }
-
-    // ============ PREVIEW RENDERING ============
-    function renderPreview(design) {
-      const generated = generateDesign(design);
-      state.currentDesign = { ...design, generated };
-
-      // Write to iframe
-      const iframe = els.previewIframe;
-      iframe.style.display = 'block';
-      els.previewPlaceholder.style.display = 'none';
-
-      const doc = iframe.contentDocument || iframe.contentWindow.document;
-      doc.open();
-      doc.write(generated.html);
-      doc.close();
-
-      // Update code panel if open
-      if (state.codePanelOpen) {
-        updateCodePanel(generated);
+// ===== SPEECH RECOGNITION =====
+class Speech {
+  constructor(onResult, onError, onStateChange) {
+    this.onResult = onResult;
+    this.onError = onError;
+    this.onStateChange = onStateChange;
+    this.rec = null;
+    this.stream = null;
+    this.audioCtx = null;
+    this.analyser = null;
+    this.rafId = null;
+    this.isListening = false;
+    this.shouldRestart = false;
+    this.lang = CONFIG.DEFAULT_LANG;
+    this.initRecognition();
+  }
+  initRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { this.onError('unsupported'); return; }
+    this.rec = new SR();
+    this.rec.continuous = true;
+    this.rec.interimResults = true;
+    this.rec.lang = this.lang;
+    this.rec.onresult = e => {
+      let interim = '', final = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        e.results[i].isFinal ? final += t : interim += t;
       }
-
-      // Add to history
-      addToHistory(design);
-    }
-
-    function refreshPreview() {
-      if (state.currentDesign) {
-        renderPreview(state.currentDesign);
-        showToast('Preview refreshed', 'success');
+      this.onResult(final, interim);
+    };
+    this.rec.onerror = e => this.handleError(e.error);
+    this.rec.onend = () => {
+      if (this.isListening && this.shouldRestart) {
+        try { this.rec.start(); } catch { this.shouldRestart = false; this.stop(); }
+      } else {
+        this.stop();
       }
+    };
+  }
+  async start() {
+    if (this.isListening) return;
+    if (!this.rec) { this.onError('unsupported'); return; }
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      this.setupAudioMeter();
+      this.shouldRestart = true;
+      this.rec.lang = this.lang;
+      this.rec.start();
+      this.isListening = true;
+      this.onStateChange('listening');
+    } catch (e) {
+      this.handleError(e.name === 'NotAllowedError' ? 'not-allowed' : e.name === 'NotFoundError' ? 'audio-capture' : 'unknown');
     }
+  }
+  stop() {
+    this.shouldRestart = false;
+    if (this.rec) { try { this.rec.stop(); } catch {} }
+    this.cleanupAudio();
+    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+    this.isListening = false;
+    this.onStateChange('idle');
+  }
+  setLang(lang) { this.lang = lang; if (this.rec) this.rec.lang = lang; }
+  setupAudioMeter() {
+    this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    this.analyser = this.audioCtx.createAnalyser();
+    this.analyser.fftSize = 256;
+    const source = this.audioCtx.createMediaStreamSource(this.stream);
+    source.connect(this.analyser);
+    const data = new Uint8Array(this.analyser.frequencyBinCount);
+    const levelEl = document.getElementById('mic-level');
+    const tick = () => {
+      this.analyser.getByteFrequencyData(data);
+      let sum = 0; for (let v of data) sum += v;
+      const avg = sum / data.length;
+      levelEl.style.width = `${Math.min(100, (avg / 128) * 100)}%`;
+      this.rafId = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  cleanupAudio() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    if (this.audioCtx) { this.audioCtx.close().catch(()=>{}); this.audioCtx = null; }
+    this.analyser = null;
+  }
+  handleError(err) {
+    const messages = {
+      'not-allowed': 'Microphone permission denied. Enable in browser settings (lock icon in address bar).',
+      'no-speech': 'No speech detected. Try speaking closer to the microphone.',
+      'audio-capture': 'No microphone found. Connect a microphone and try again.',
+      'network': 'Network error. Check your connection.',
+      'aborted': 'Recording aborted.',
+      'unsupported': 'Voice input isn\'t supported in this browser — type your description below.',
+      'unknown': 'Microphone error. Please try again.'
+    };
+    this.onError(messages[err] || messages.unknown);
+    this.stop();
+  }
+}
 
-    function openInNewTab() {
-      if (!state.currentDesign) return;
-      const generated = state.currentDesign.generated;
-      const blob = new Blob([generated.html], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Opened in new tab', 'success');
+// ===== AUDIO METER (integrated in Speech) =====
+
+// ===== OPENROUTER CLIENT =====
+class OpenRouterClient {
+  constructor() { this.key = localStorage.getItem('or_key') || ''; this.models = []; this.abortCtrl = null; }
+  setKey(key) { this.key = key; key ? localStorage.setItem('or_key', key) : localStorage.removeItem('or_key'); }
+  async fetchModels() {
+    try {
+      const res = await fetch(CONFIG.MODEL_FETCH_URL);
+      if (!res.ok) throw new Error('Failed to fetch models');
+      const data = await res.json();
+      this.models = (data.data || []).filter(m => {
+        const id = m.id || '';
+        const pricing = m.pricing || {};
+        return id.endsWith(':free') || (pricing.prompt === '0' && pricing.completion === '0');
+      }).sort((a,b) => (b.context_length||0) - (a.context_length||0));
+      return this.models;
+    } catch {
+      this.models = [
+        {id:'meta-llama/llama-3.1-8b-instruct:free',name:'Llama 3.1 8B (free)',context_length:131072},
+        {id:'mistralai/mistral-7b-instruct:free',name:'Mistral 7B (free)',context_length:32768},
+        {id:'google/gemma-2-9b-it:free',name:'Gemma 2 9B (free)',context_length:8192}
+      ];
+      return this.models;
     }
-
-    // ============ CODE PANEL ============
-    function updateCodePanel(generated) {
-      const tab = state.activeCodeTab;
-      let content = '';
-      if (tab === 'html') content = highlightCode(generated.html, 'html');
-      else if (tab === 'css') content = highlightCode(generated.css, 'css');
-      else content = highlightCode(generated.js, 'js');
-      els.codeContent.innerHTML = content;
-    }
-
-    function toggleCodePanel(open) {
-      state.codePanelOpen = open;
-      els.codePanel.classList.toggle('open', open);
-      els.btnOpenCode.textContent = open ? 'Hide Code' : 'View Code';
-      els.btnOpenCode.querySelector('svg').style.transform = open ? 'rotate(180deg)' : 'rotate(0)';
-      if (open && state.currentDesign) {
-        updateCodePanel(state.currentDesign.generated);
-      }
-    }
-
-    function switchCodeTab(tab) {
-      state.activeCodeTab = tab;
-      $$('.code-tab', els.codeTabs).forEach(t => {
-        t.classList.toggle('active', t.dataset.tab === tab);
-        t.setAttribute('aria-selected', t.dataset.tab === tab);
-      });
-      if (state.currentDesign) {
-        updateCodePanel(state.currentDesign.generated);
-      }
-    }
-
-    // ============ HISTORY ============
-    function addToHistory(design) {
-      const item = document.createElement('div');
-      item.className = 'history-item';
-      const layoutNames = {
-        landing: 'Landing Page',
-        dashboard: 'Dashboard',
-        portfolio: 'Portfolio',
-        blog: 'Blog',
-        ecommerce: 'E-commerce',
-        mobile: 'Mobile App'
-      };
-      item.innerHTML = `
-        <span class="tag">${layoutNames[design.layout] || design.layout}</span>
-        <span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${design.theme} • ${design.accent} • ${design.components.join(', ')}</span>
-      `;
-      item.addEventListener('click', () => {
-        renderPreview(design);
-        showToast('Restored previous design', 'success');
-      });
-      els.commandHistory.prepend(item);
-      // Limit history
-      while (els.commandHistory.children.length > 10) {
-        els.commandHistory.lastChild.remove();
-      }
-    }
-
-    // ============ COMMAND PROCESSING ============
-    function processCommand(text) {
-      const design = parseCommand(text);
-      renderPreview(design);
-      setStatus('idle', 'Ready');
-      showToast(`Generated ${design.layout} with ${design.accent} accent`, 'success');
-    }
-
-    // ============ EXAMPLES ============
-    function renderExamples() {
-      els.examplesGrid.innerHTML = EXAMPLES.map(ex => `
-        <div class="example-card" data-cmd="${escapeHtml(ex.cmd)}">
-          <div class="label">${ex.label}</div>
-          <div class="desc">${ex.desc}</div>
-        </div>
-      `).join('');
-
-      $$('.example-card', els.examplesGrid).forEach(card => {
-        card.addEventListener('click', () => {
-          const cmd = card.dataset.cmd;
-          els.transcriptBox.classList.add('has-content');
-          els.transcriptText.textContent = cmd;
-          processCommand(cmd);
+  }
+  async generate(messages, model, onChunk, onDone, onError) {
+    this.abortCtrl = new AbortController();
+    let attempt = 0;
+    const attemptFetch = async () => {
+      try {
+        const res = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${this.key}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': location.origin,
+            'X-Title': 'VoiceDesign'
+          },
+          body: JSON.stringify({model, messages, stream: true, temperature: 0.3}),
+          signal: this.abortCtrl.signal
         });
-      });
-    }
-
-    // ============ SETTINGS ============
-    function toggleSetting(toggleEl, key) {
-      const isActive = toggleEl.classList.toggle('active');
-      toggleEl.setAttribute('aria-checked', isActive);
-      CONFIG[key] = isActive;
-      if (key === 'autoApply') CONFIG.autoApply = isActive;
-      if (key === 'showCode') {
-        CONFIG.showCode = isActive;
-        if (isActive && state.currentDesign) toggleCodePanel(true);
-      }
-      if (key === 'highContrast') {
-        CONFIG.highContrast = isActive;
-        document.body.classList.toggle('high-contrast', isActive);
-      }
-      showToast(`${toggleEl.previousElementSibling.textContent} ${isActive ? 'enabled' : 'disabled'}`, 'info', 2000);
-    }
-
-    // ============ EVENT LISTENERS ============
-    function initEventListeners() {
-      // Mic button
-      els.micButton.addEventListener('click', toggleListening);
-
-      // Keyboard shortcut (Space)
-      document.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' && e.target === document.body) {
-          e.preventDefault();
-          toggleListening();
-        }
-      });
-
-      // Refresh
-      els.btnRefresh.addEventListener('click', refreshPreview);
-
-      // Code panel
-      els.btnOpenCode.addEventListener('click', () => toggleCodePanel(!state.codePanelOpen));
-      els.codePanelClose.addEventListener('click', () => toggleCodePanel(false));
-      $$('.code-tab', els.codeTabs).forEach(tab => {
-        tab.addEventListener('click', () => switchCodeTab(tab.dataset.tab));
-      });
-
-      // Fullscreen
-      els.btnFullscreen.addEventListener('click', openInNewTab);
-
-      // Settings
-      els.settingsToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        els.settingsPanel.classList.toggle('open');
-      });
-      document.addEventListener('click', () => els.settingsPanel.classList.remove('open'));
-
-      els.toggleAutoApply.addEventListener('click', () => toggleSetting(els.toggleAutoApply, 'autoApply'));
-      els.toggleShowCode.addEventListener('click', () => toggleSetting(els.toggleShowCode, 'showCode'));
-      els.toggleHighContrast.addEventListener('click', () => toggleSetting(els.toggleHighContrast, 'highContrast'));
-
-      // Keyboard toggles
-      [els.toggleAutoApply, els.toggleShowCode, els.toggleHighContrast].forEach(t => {
-        t.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            t.click();
+        if (res.status === 429) {
+          const retryAfter = parseInt(res.headers.get('retry-after') || '0') * 1000 || CONFIG.BACKOFF_BASE * Math.pow(2, attempt);
+          if (attempt < CONFIG.MAX_RETRIES) {
+            attempt++;
+            onError(`Rate limited. Retrying in ${Math.ceil(retryAfter/1000)}s... (attempt ${attempt}/${CONFIG.MAX_RETRIES})`);
+            await new Promise(r => setTimeout(r, retryAfter));
+            return attemptFetch();
           }
-        });
-      });
-    }
-
-    // ============ INIT ============
-    function init() {
-      state.recognition = initSpeechRecognition();
-      renderExamples();
-      initEventListeners();
-
-      // Check for reduced motion
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.style.setProperty('--transition', '0s');
+          throw new Error('Rate limit exceeded. Please wait before trying again.');
+        }
+        if (res.status === 401) throw new Error('Invalid API key. Check your key in settings.');
+        if (res.status === 402) throw new Error('Insufficient credits. Add credits at openrouter.ai.');
+        if (res.status === 503) throw new Error('Model overloaded. Try a different free model.');
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, {stream: true});
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.slice(6).trim();
+              if (data === '[DONE]') { onDone(); return; }
+              if (data.startsWith(':')) continue;
+              try {
+                const parsed = JSON.parse(data);
+                const delta = parsed.choices?.[0]?.delta?.content;
+                if (delta) onChunk(delta);
+              } catch {}
+            }
+          }
+        }
+        onDone();
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+        onError(e.message);
       }
+    };
+    await attemptFetch();
+  }
+  abort() { if (this.abortCtrl) this.abortCtrl.abort(); }
+}
 
-      // Focus management
-      els.micButton.addEventListener('focus', () => els.micButton.style.outline = '2px solid var(--accent)');
-      els.micButton.addEventListener('blur', () => els.micButton.style.outline = 'none');
-
-      console.log('%cVoiceDesign Ready', 'color: #00d4aa; font-size: 20px; font-weight: bold;');
-      console.log('Press Space or click the microphone to start speaking');
+// ===== PROMPT BUILDER =====
+class PromptBuilder {
+  static build(userPrompt, previousHtml) {
+    const msgs = [{role: 'system', content: CONFIG.SYSTEM_PROMPT}];
+    if (previousHtml) {
+      msgs.push({role: 'assistant', content: previousHtml});
+      msgs.push({role: 'user', content: `Refine the previous design: ${userPrompt}`});
+    } else {
+      msgs.push({role: 'user', content: userPrompt});
     }
+    return msgs;
+  }
+}
 
-    // Start
-    init();
-  </script>
+// ===== PREVIEW FRAME =====
+class PreviewFrame {
+  constructor(iframe, codeView, viewportToolbar, codeToolbar) {
+    this.iframe = iframe;
+    this.codeView = codeView;
+    this.viewportToolbar = viewportToolbar;
+    this.codeToolbar = codeToolbar;
+    this.currentHtml = '';
+    this.viewport = 'desktop';
+    this.viewMode = 'preview';
+    this.sizes = {mobile: 375, tablet: 768, desktop: null};
+    this.initToolbar();
+  }
+  initToolbar() {
+    Object.keys(this.sizes).forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'viewport-btn' + (k === 'desktop' ? ' active' : '');
+      btn.textContent = k.charAt(0).toUpperCase() + k.slice(1);
+      btn.dataset.viewport = k;
+      btn.addEventListener('click', () => this.setViewport(k));
+      this.viewportToolbar.appendChild(btn);
+    });
+    const codeBtn = document.createElement('button');
+    codeBtn.className = 'viewport-btn';
+    codeBtn.textContent = 'Code';
+    codeBtn.dataset.viewport = 'code';
+    codeBtn.addEventListener('click', () => this.toggleCode());
+    this.viewportToolbar.appendChild(codeBtn);
+    this.codeToolbar.innerHTML = `
+      <button id="copy-btn" class="secondary">Copy</button>
+      <button id="download-btn" class="secondary">Download</button>
+    `;
+    document.getElementById('copy-btn').addEventListener('click', () => this.copy());
+    document.getElementById('download-btn').addEventListener('click', () => this.download());
+  }
+  setViewport(vp) {
+    this.viewport = vp;
+    this.viewportToolbar.querySelectorAll('.viewport-btn').forEach(b => b.classList.toggle('active', b.dataset.viewport === vp));
+    this.applyViewport();
+  }
+  toggleCode() {
+    this.viewMode = this.viewMode === 'preview' ? 'code' : 'preview';
+    this.viewportToolbar.querySelector('[data-viewport="code"]').classList.toggle('active', this.viewMode === 'code');
+    this.iframe.style.display = this.viewMode === 'preview' ? 'block' : 'none';
+    this.codeView.style.display = this.viewMode === 'code' ? 'block' : 'none';
+    this.codeToolbar.style.display = this.viewMode === 'code' ? 'flex' : 'none';
+    if (this.viewMode === 'code') this.highlightCode();
+  }
+  applyViewport() {
+    const w = this.sizes[this.viewport];
+    if (w) {
+      this.iframe.style.width = `${w}px`;
+      this.iframe.style.maxWidth = '100%';
+      this.iframe.style.margin = '0 auto';
+      this.iframe.style.transform = 'none';
+    } else {
+      this.iframe.style.width = '100%';
+      this.iframe.style.maxWidth = 'none';
+      this.iframe.style.margin = '0';
+    }
+  }
+  render(html) {
+    this.currentHtml = html;
+    this.iframe.srcdoc = html;
+    this.codeView.textContent = html;
+    if (this.viewMode === 'code') this.highlightCode();
+  }
+  highlightCode() {
+    const html = this.currentHtml
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/(<\/?)([a-zA-Z][\w-]*)/g, '$1<span class="tag">$2</span>')
+      .replace(/(\s+)([a-zA-Z-]+)(=)/g, '$1<span class="attr">$2</span>$3')
+      .replace(/="([^"]*)"/g, '=<span class="val">"$1"</span>')
+      .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="comment">$1</span>');
+    this.codeView.innerHTML = html;
+  }
+  copy() {
+    navigator.clipboard.writeText(this.currentHtml).then(() => App.toast('Copied to clipboard'));
+  }
+  download() {
+    const blob = new Blob([this.currentHtml], {type: 'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'voicedesign.html'; a.click();
+    URL.revokeObjectURL(url);
+    App.toast('Downloaded');
+  }
+  getHtml() { return this.currentHtml; }
+}
+
+// ===== CODE VIEW (handled by PreviewFrame) =====
+
+// ===== HISTORY =====
+class History {
+  static load() { return JSON.parse(localStorage.getItem('vd_history') || '[]'); }
+  static save(h) { localStorage.setItem('vd_history', JSON.stringify(h.slice(0, CONFIG.HISTORY_LIMIT))); }
+  static add(entry) { const h = this.load(); h.unshift(entry); this.save(h); }
+  static clear() { localStorage.removeItem('vd_history'); }
+}
+
+// ===== SETTINGS =====
+class Settings {
+  static load() {
+    const key = localStorage.getItem('or_key') || '';
+    const dark = localStorage.getItem('vd_dark') !== 'false';
+    return {key, dark};
+  }
+  static applyTheme(dark) {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    localStorage.setItem('vd_dark', dark);
+  }
+}
+
+// ===== UI / APP =====
+class App {
+  constructor() {
+    this.speech = null;
+    this.client = new OpenRouterClient();
+    this.preview = null;
+    this.generating = false;
+    this.previousHtml = '';
+    this.init();
+  }
+  async init() {
+    ErrorOverlay.init();
+    try {
+      this.bindElements();
+      this.bindEvents();
+      this.applySettings();
+      await this.loadModels();
+      this.initSpeech();
+      this.renderHistory();
+      this.preview = new PreviewFrame(
+        document.getElementById('iframe'),
+        document.getElementById('code-view'),
+        document.getElementById('viewport-toolbar'),
+        document.getElementById('code-toolbar')
+      );
+    } catch (e) { ErrorOverlay.show(e.message, e.stack); }
+  }
+  bindElements() {
+    this.prompt = document.getElementById('prompt');
+    this.langSel = document.getElementById('lang');
+    this.modelSel = document.getElementById('model');
+    this.micBtn = document.getElementById('mic-btn');
+    this.voiceStatus = document.getElementById('voice-status');
+    this.voiceHint = document.getElementById('voice-hint');
+    this.generateBtn = document.getElementById('generate-btn');
+    this.abortBtn = document.getElementById('abort-btn');
+    this.themeBtn = document.getElementById('theme-btn');
+    this.settingsBtn = document.getElementById('settings-btn');
+    this.historyBtn = document.getElementById('history-btn');
+    this.settingsModal = document.getElementById('settings-modal');
+    this.historyModal = document.getElementById('history-modal');
+    this.apiKeyInput = document.getElementById('api-key');
+    this.showKeyCb = document.getElementById('show-key');
+    this.darkModeCb = document.getElementById('dark-mode');
+    this.clearKeyBtn = document.getElementById('clear-key');
+    this.closeSettingsBtn = document.getElementById('close-settings');
+    this.closeHistoryBtn = document.getElementById('close-history');
+    this.historyList = document.getElementById('history-list');
+    CONFIG.LANGUAGES.forEach(l => { const o = document.createElement('option'); o.value = l.code; o.textContent = l.name; this.langSel.appendChild(o); });
+    this.langSel.value = CONFIG.DEFAULT_LANG;
+  }
+  bindEvents() {
+    this.prompt.addEventListener('input', () => this.updateGenerateBtn());
+    this.langSel.addEventListener('change', () => this.speech?.setLang(this.langSel.value));
+    this.micBtn.addEventListener('click', () => this.toggleMic());
+    this.generateBtn.addEventListener('click', () => this.generate());
+    this.abortBtn.addEventListener('click', () => this.abort());
+    this.themeBtn.addEventListener('click', () => this.toggleTheme());
+    this.settingsBtn.addEventListener('click', () => this.openModal(this.settingsModal));
+    this.historyBtn.addEventListener('click', () => { this.renderHistory(); this.openModal(this.historyModal); });
+    this.closeSettingsBtn.addEventListener('click', () => this.closeModal(this.settingsModal));
+    this.closeHistoryBtn.addEventListener('click', () => this.closeModal(this.historyModal));
+    this.showKeyCb.addEventListener('change', () => this.apiKeyInput.type = this.showKeyCb.checked ? 'text' : 'password');
+    this.apiKeyInput.addEventListener('input', () => this.client.setKey(this.apiKeyInput.value.trim()));
+    this.clearKeyBtn.addEventListener('click', () => { this.apiKeyInput.value = ''; this.client.setKey(''); App.toast('API key cleared'); });
+    this.darkModeCb.addEventListener('change', () => Settings.applyTheme(this.darkModeCb.checked));
+    document.addEventListener('keydown', e => this.handleKeys(e));
+    [this.settingsModal, this.historyModal].forEach(m => m.addEventListener('click', e => { if (e.target === m) this.closeModal(m); }));
+  }
+  applySettings() {
+    const s = Settings.load();
+    this.apiKeyInput.value = s.key;
+    this.client.setKey(s.key);
+    this.darkModeCb.checked = s.dark;
+    Settings.applyTheme(s.dark);
+    this.themeBtn.textContent = s.dark ? '☀️' : '🌙';
+  }
+  async loadModels() {
+    const models = await this.client.fetchModels();
+    this.modelSel.innerHTML = '';
+    models.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m.id;
+      o.textContent = `${m.name || m.id} (${(m.context_length||0).toLocaleString()} ctx)`;
+      this.modelSel.appendChild(o);
+    });
+    if (models.length) this.modelSel.selectedIndex = 0;
+    this.updateGenerateBtn();
+  }
+  initSpeech() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      this.micBtn.style.display = 'none';
+      this.voiceHint.classList.remove('hidden');
+      return;
+    }
+    this.speech = new Speech(
+      (final, interim) => this.onSpeechResult(final, interim),
+      msg => this.onSpeechError(msg),
+      state => this.onSpeechState(state)
+    );
+  }
+  onSpeechResult(final, interim) {
+    const text = (this.prompt.value + ' ' + final + interim).trim();
+    this.voiceStatus.textContent = interim ? `Listening… ${interim}` : (final ? `Heard: ${final}` : 'Listening…');
+  }
+  onSpeechError(msg) {
+    this.voiceStatus.textContent = msg;
+    this.micBtn.classList.remove('listening', 'processing');
+    this.micBtn.setAttribute('aria-pressed', 'false');
+    App.toast(msg);
+  }
+  onSpeechState(state) {
+    this.micBtn.classList.toggle('listening', state === 'listening');
+    this.micBtn.classList.toggle('processing', state === 'processing');
+    this.micBtn.setAttribute('aria-pressed', state === 'listening');
+    if (state === 'idle') this.voiceStatus.textContent = '';
+  }
+  toggleMic() {
+    if (!this.speech) return;
+    if (this.speech.isListening) this.speech.stop();
+    else this.speech.start();
+  }
+  updateGenerateBtn() {
+    this.generateBtn.disabled = !this.prompt.value.trim() || !this.modelSel.value || this.generating;
+  }
+  async generate() {
+    if (this.generating) return;
+    const prompt = this.prompt.value.trim();
+    if (!prompt) return;
+    this.generating = true;
+    this.generateBtn.classList.add('hidden');
+    this.abortBtn.classList.remove('hidden');
+    this.micBtn.disabled = true;
+    this.preview.iframe.srcdoc = '';
+    this.preview.codeView.textContent = '';
+    let fullHtml = '';
+    try {
+      const messages = PromptBuilder.build(prompt, this.previousHtml);
+      await this.client.generate(messages, this.modelSel.value,
+        chunk => { fullHtml += chunk; this.preview.iframe.srcdoc = this.stripFences(fullHtml); this.preview.codeView.textContent = fullHtml; },
+        () => { this.onGenerateDone(fullHtml); },
+        err => { this.onGenerateError(err); }
+      );
+    } catch (e) { this.onGenerateError(e.message); }
+  }
+  onGenerateDone(html) {
+    const clean = this.stripFences(html);
+    this.previousHtml = clean;
+    this.preview.render(clean);
+    History.add({prompt: this.prompt.value.trim(), model: this.modelSel.value, html: clean, time: Date.now()});
+    this.renderHistory();
+    this.generating = false;
+    this.generateBtn.classList.remove('hidden');
+    this.abortBtn.classList.add('hidden');
+    this.micBtn.disabled = false;
+    this.updateGenerateBtn();
+    App.toast('Generated successfully');
+  }
+  onGenerateError(err) {
+    this.generating = false;
+    this.generateBtn.classList.remove('hidden');
+    this.abortBtn.classList.add('hidden');
+    this.micBtn.disabled = false;
+    this.updateGenerateBtn();
+    App.toast(`Error: ${err}`);
+  }
+  abort() { this.client.abort(); this.onGenerateError('Aborted by user'); }
+  stripFences(html) {
+    return html.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+  }
+  toggleTheme() {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    Settings.applyTheme(dark);
+    this.themeBtn.textContent = dark ? '☀️' : '🌙';
+    this.darkModeCb.checked = dark;
+  }
+  openModal(m) { m.classList.add('open'); m.querySelector('button,input,select')?.focus(); }
+  closeModal(m) { m.classList.remove('open'); }
+  renderHistory() {
+    const h = History.load();
+    this.historyList.innerHTML = '';
+    if (!h.length) { this.historyList.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted)">No history yet</div>'; return; }
+    h.forEach((entry, i) => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.setAttribute('role', 'listitem');
+      div.innerHTML = `<div class="meta">${new Date(entry.time).toLocaleString()} · ${entry.model.split('/').pop()}</div><div class="prompt">${entry.prompt.slice(0,200)}${entry.prompt.length>200?'…':''}</div>`;
+      div.addEventListener('click', () => this.restoreHistory(entry));
+      this.historyList.appendChild(div);
+    });
+  }
+  restoreHistory(entry) {
+    this.prompt.value = entry.prompt;
+    this.modelSel.value = entry.model;
+    this.previousHtml = entry.html;
+    this.preview.render(entry.html);
+    this.updateGenerateBtn();
+    this.closeModal(this.historyModal);
+    App.toast('Restored from history');
+  }
+  handleKeys(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); this.generate(); }
+    if (e.key === 'Escape') { this.abort(); this.closeModal(this.settingsModal); this.closeModal(this.historyModal); }
+    if (e.key === ' ' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT') { e.preventDefault(); this.toggleMic(); }
+    if (e.key === 't' || e.key === 'T') { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); this.toggleTheme(); } }
+    if (e.key === 's' || e.key === 'S') { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); this.openModal(this.settingsModal); } }
+    if (e.key === 'h' || e.key === 'H') { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); this.openModal(this.historyModal); } }
+  }
+  static toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+}
+
+// ===== START =====
+document.addEventListener('DOMContentLoaded', () => new App());
+</script>
 </body>
 </html>
+
+---
+
+**Keyboard Shortcuts:**
+- `Ctrl/Cmd + Enter` — Generate
+- `Space` — Toggle microphone (when not in input/textarea/select)
+- `Esc` — Abort generation / close modals
+- `T` — Toggle theme
+- `S` — Open settings
+- `H` — Open history
+
+**Voice Support:**
+- **Full support:** Chrome (desktop/Android), Edge, Safari (iOS 14.5+/macOS 12+ with HTTPS)
+- **Partial/Unreliable:** Firefox (no support), Safari (older versions), HTTP localhost (iOS requires HTTPS)
+- **Fallback:** When unsupported, mic hides and "Voice input isn't supported in this browser — type your description below" shows. App is 100% usable by typing.
+
+**Key CONFIG Values to Tune:**
+- `SYSTEM_PROMPT` — The core instruction sent to the model (modify for different output style)
+- `MAX_RETRIES` (default 3) — Rate limit retry attempts
+- `BACKOFF_BASE` (default 1500ms) — Base delay for exponential backoff
+- `HISTORY_LIMIT` (default 10) — Generations stored in localStorage
+- `DEFAULT_LANG` (default 'en-US') — Speech recognition language
+- `LANGUAGES` array — Available language options
+- `MODEL_FETCH_URL` / `API_URL` — OpenRouter endpoints
