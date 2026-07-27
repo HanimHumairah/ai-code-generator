@@ -2,40 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Digital Clock</title>
+<title>Simple Quiz</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{
-    background:#001d2e;
-    color:#00ffff;
-    font-family:monospace;
-    literature:100vw;
-    height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-  #clock{
-    font-size:6rem;
-    text-shadow:
-      0 0 5px #00ffff,
-      0 0 10px #00ffff,
-      0 0 20px #004f88;
-  }
+  body{font-family:Arial, sans-serif;margin:2rem;background:#f9f9f9;}
+  .question{font-size:1.5rem;margin-bottom:1rem;}
+  .answers button{margin:0.5rem;padding:0.75rem 1.5rem;font-size:1rem;background:#e0e0e0;border:none;border-radius:4px;cursor:pointer;}
+  .answers button:hover{background:#d0d0d0;}
+  .result{margin-top:1rem;font-weight:bold;font-size:1.25rem;}
+  .correct{color:green;}
+  .wrong{color:red;}
 </style>
 </head>
 <body>
-<div id="clock"></div>
+  <div class="quiz">
+    <div class="question">What is 2+2?</div>
+    <div class="answers">
+      <button data-answer="3" onclick="checkAnswer(this)">3</button>
+      <button data-answer="4" onclick="checkAnswer(this)">4</button>
+      <button data-answer="5" onclick="checkAnswer(this)">5</button>
+      <button data-answer="6" onclick="checkAnswer(this)">6</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
 <script>
-  function updateClock(){
-    const now=new Date();
-    const hrs=now.getHours().toString().padStart(2,'0');
-    const mins=now.getMinutes().toString().padStart(2,'0');
-    const secs=now.getSeconds().toString().padStart(2,'0');
-    document.getElementById('clock').textContent=`${hrs}:${mins}:${secs}`;
+function checkAnswer(btn) {
+  const correct = "4";
+  const userAns = btn.getAttribute('data-answer');
+  const resultDiv = document.getElementById('result');
+  if (userAns === correct) {
+    resultDiv.textContent = "Correct";
+    resultDiv.className = "result correct";
+  } else {
+    resultDiv.textContent = "Wrong";
+    resultDiv.classNameResidents;
+    resultDiv.className = "result wrong";
   }
-  updateClock();
-  setInterval(updateClock,1000);
+  // Disable all buttons after answer
+  const buttons = document.querySelectorAll('.answers button');
+  buttons.forEach(b => b.disabled = true);
+}
 </script>
 </body>
 </html>
