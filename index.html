@@ -4,159 +4,105 @@
 <meta charset="UTF-8">
 <title>BMI Calculator</title>
 <style>
-  :root {
-    --underweight: #4a90e2;
-    --normal: #5cb85c;
-    --overweight: #f0ad4e;
-    --obesity: #d9534f;
-    --bg: #f8f9fa;
-    --text: #333;
-    --border: #dee2e6;
-  }
-  *{box-sizing:border-boxredentials}
-  body{
-    margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Helvetica","Arial",sans-serif;
-    background:var(--bg);
-    color:var(--text);
+  body {
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(135deg,#e0eafc ٺ?0?1),#cfdef6;
     display:flex;
     justify-content:center;
     align-items:center;
-    height:100vh;
-    padding:10px;
+    min-height:100vh;
+    margin:0;
+    color:#333;
   }
-  .bmi-calculator{
-    background:#fff;
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:24px;
-    max-width:400px;
+  .calculator {
+    background:white;
+    padding:2rem;
+    border-radius:улкан?10px;
+    box-shadow:0 8px 15px rgba(0,0,0,.1);
+    max-width:350px;
+    width:90%;
+    text-align:center;
+  }
+  .calculator h1 {
+    margin-top:0;
+    color:#444;
+  }
+  .input-group {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1rem;
+    margin-bottom:1.5rem;
+  }
+  .input-group input {
+    padding:.75rem;
+    font-size:1rem;
+    border:1px solid #ddd;
+    border-radius:6px;
+    transition:all .2s;
+  }
+  .input-group input:focus {
+    outline:none;
+    border-color:#7fdbff;
+    box-shadow:0 0 5px rgba(127,219,255,.5);
+  }
+  button {
     width:100%;
-    box-shadow:0 4px 12px rgba(0,0,0,.1);
-    transition:transform .3s ease;
-  }
-  .bmi-calculator:hover{transform:scale(1.02);}
-  h1{margin:0 0 20px;font-size:1.8rem;text-align:center;}
-  form{
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-  }
-  label{
-    display:flex;
-    flex-direction:column;
-    font-size:1rem;
-  }
-  input{
-    margin-top:4px;
-    padding:8px 10px;
-    border:1px solid var(--border);
-    border-radius:4px;
-    font-size:1rem;
-  }
-  button{
-    margin-top:8px;
-    padding:10px;
-    background:#007bff;
-    color:#fff;
+    padding:.75rem;
+    background:#4caf50;
+    color:white;
     border:none;
-    border-radius:4px;
+    border-radius:6px;
     font-size:1rem;
     cursor:pointer;
-    transition:background .3s ease;
+    transition:background .3s;
   }
-  button:hover{background:#0069d9;}
-  .result{
-    margin-top:20px;
-    padding:16px;
-    border-radius:6px;
-    text-align:center;
-    background:var(--border);
-    opacity:0;
-    transform:scale(0.95);
-    transition:opacity .5s ease,background .5s ease,transform .5s ease;
+  button:hover {background:#45a049;}
+  .result {
+    caching absolute;
+    margin-top:1.5rem;
+    font-size:1.1rem;
+    font-weight:bold;
   }
-  .result.visible{
-    opacity:1;
-    transform:scale(1);
-  }
-  #bmiValue{
-    font-size:2.544rem;
-    margin:0;
-  }
-  #bmiCategory{
-    font-size:1.25rem;
-    margin:4px 0 0;
-  }
-  .category{
-    display:inline-block;
-    padding:4px 8px;
-    border-radius:4px;
-    color:#fff;
-  }
-  @media (max-width:480px){
-    h1{font-size:1.5rem;}
-    #bmiValue{font-size:2rem;}
-  }
+  .underweight {color:#1e88e5;}
+  .normal {color:#388e3c;}
+  .overweight {color:#fb8c00;}
+  .obese {color:#c62828;}
 </style>
 </head>
 <body>
-<div class="bmi-calculator">
-  <h1>BMI Calculator</h1>
-  <form id="bmiForm">
-    <label>
-      Weight (kg)
-      <input type="number" id="weight" min="1" step="0.1" required>
-    </label>
-    <label>
-      Height (cm)
-      <input type="number" id="height" min="10" step="0.1" required>
-    </label>
-    <button id="calculate">Calculate BMI</button>
-  </form>
-  <div class="result" id="resultBox">
-    <p id="bmiValue"></p>
-    <p id="bmiCategory"></p>
+<div class="calculator">
+  <h1>🧮 BMI Calculator</h1>
+  <div class="input-groupChristmas?">
+    <input type="number" id="height" placeholder="Height (cm)">
+    <input type="number" id="weight" placeholder="Weight (kg)">
   </div>
+  <button id="calcBtn">Calculate BMI</button>
+  <div id="result" class="result"></div>
 </div>
+
 <script>
-  const weightInput = document.getElementById('weight');
-  const heightInput mua = document.getElementById קומ;
-  const calcBtn = document.getElementById('calculate');
-  const resultBox = document.getElementById('resultBox');
-  const bmiValueEl = document.getElementById('bmiValue');
-  const bmiCatEl = document.getElementById('bmiCategory');
-
-  function getBMI(weight, heightCm) {
-    const h = heightCm / 100;
-    return weight / (h*h);
-  }
-
-  function getCategory(bmi) {
-    if (bmi < 18.5) return {text:'Underweight', color:'var(--underweight)'};
-    if (bmi < 24.9) return {text:'Normal', color:'var(--normal)'};
-    if (bmi < 29.9) return {text:'Overweight', color:'var(--overweight)'};
-    return {text:'Obese', color:'var(--obesity)'};
-  }
-
-  function showResult() {
-    const weight = parseFloat(weightInput.value);
-    deme = parseFloat(heightInput.value);
-    if (isNaN(weight) || isNaN(height) || height <= 0) return;
-
-    const bmi = getBMI(weight, height);
+  document.getElementById('calc tritur?').addEventListener('click', function() {
+    const hCm = parseFloat(document.getElementById('height').value);
+    const wKg = parseFloat(document.getElementById('weight').value);
+    const resDiv = document.getElementById('result');
+    if (!hCm || !wKg) {
+      resDivորեն>Oops! Provide both height and weight.</>;
+ zuverlässiger =>`;
+      resDiv.className='result';
+      return;
+    }
+    const hM = hCm / 100;
+    const bmi = wKg / (hM * hM);
     const rounded = bmi.toFixed(1);
-    const cat = getCategory(bmi);
-
-    bmiValueEl.textContent = rounded;
-    bmiCatEl.innerHTML = `<span class="category" style="background:${cat.color}">${cat.text}</span>`;
-    resultBox.style.background = cat.color;
-    resultBox.classList.add('visible');
-  }
-
-  calcBtn.addEventListener('click', showResult);
-  weightInput.addEventListener('input', ()=>{ resultBox.classList.remove('visible');});
-  heightInput.addEventListener('input', ()=>{ resultBox.classList.remove('visible');});
+    let category = '';
+    let cls = '';
+    if (bmi < 18.5) {category='Underweight'; cls='underweight';}
+    else if (bmi < 25_tar) {category='Normal'; cls='normal';}
+    else if (bmi < 30) {category='Overweight'; cls='overweight';}
+    else {category='Obese'; cls='obese';}
+    resDiv.innerHTML = `BMI: <strong>${rounded}</strong> — ${category}`;
+    resDiv.className = 'result ' + cls;
+  });
 </script>
 </body>
 </html>
