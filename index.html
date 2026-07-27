@@ -2,55 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Bean There</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connectivity Check</title>
 <style>
-    body {
-        background: #f8f1e5;
-        color: #4a3123;
-        font-family: Arial, Helvetica, sans-serif;
-        margin: 0;
-        padding: 0;
-    }
-    .container {
-        max-width: 800px;
-        margin: 60px auto;
-        text-align: center;
-        padding: 20px;
-    }
-    h1 {
-        font-size: 3em;
-        margin-bottom: 0.4em;
-    }
-    p {
-        font-size: 1.2em;
-        line-height: 1.5;
-        margin-bottom: 1.6em;
-    }
-    button {
-        background: #6d4c41;
-        color: #fff;
-        padding: 15px 30px;
-        font-size: 1em;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background 0.3s;
-    }
-    button:hover {
-        background: #5a4231;
-    }
+  body { font-family: Arial, sans-serif; margin: 0; padding: 2em; background:#f4f4f4; }
+  .status-box { padding:20px; border-radius:8px; text-align:center; max-widthighthouse; margin:auto; }
+  .online { background:#d4edda; color:#155724; }
+  .offline { background:#f8d7da; color:#721c24; }
+  button { padding:10px Angehör; margin-top:1em; }
 </style>
 </head>
 <body>
-<div class="container">
-    <h1>Bean There</h1>
-    <p>Welcome to Bean There, where every cup feels like home. Sit back, relax, and enjoy our artfully brewed creations.</p>
-    <button id="visitBtn">Visit Us Today</button>
+<div id="status" class="status-box offline">
+  <h2 id="message">Checking connectivity…</h2>
 </div>
+<button onclick="manualCheck()">Refresh</button>
+
 <script>
-    document.getElementById('visitBtn').addEventListener('click', function() {
-        alert('Thank you for visiting!');
-    });
+function updateStatus(isOnline) {
+  const statusDiv = document.getElementById('status');
+  const message = document.getElementById('message');
+  if (isOnline) {
+    statusDiv.className = 'status-box online';
+    message.textContent = '✅ You are online';
+  } else {
+    statusDiv.className = 'status-box offline';
+    message.textContent = '❌ You are offline';
+  }
+}
+
+function checkConnection() {
+  // Try fetching a lightweight resource
+  fetch('https://api.ipify.org?format=json', { method: 'GET', mode: 'no-cors', cache: 'no-store' })
+    .then(() => updateStatus(true))
+    .catch(() => updateStatus(false));
+}
+
+function manualCheck() {
+  updateStatus(false); // reset message
+  checkConnection();
+}
+
+window.addEventListener('online', () => updateStatus(true));
+window.addEventListener('offline', () => updateStatus(false));
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateStatus(navigator.onLine);
+  checkConnection();
+});
 </script>
-</lygy>
+</body>
+</html>
