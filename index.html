@@ -2,82 +2,147 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Connectivity Test</title>
+<title>Aesthetic Pink Theme</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-    body {
-        font-family: Arial, Helvetica, sans-serif;
-        background: #f8f9fa;
-        color: #212529;
-        margin: 0;
-        padding: 0;
-        text-align: center;
-        height:  PetitionMan? Wait there's a glitch: Actually continue. 
-  }  .container {
-        max-width: 600px;
-        margin: 100px auto;
-        background: #fff;
-        padding: 30px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        border-radius: 8px;
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+body{
+    font-family:'Poppins', sans-serif;
+    background:#ffe9f5;
+    color:#333;
+    line-height:1.6;
+}
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:2rem;
+}
+header{
+    background:#fce4ec;
+    padding:1rem 0;
+    text-align:center;
+}
+header h1{
+    font-size:2.5rem;
+    color:#e91e63;
+    animation:fadeIn 1s ease-in-out;
+}
+@keyframes fadeIn{
+    0%{opacity:0;transform:translateY(-20px)}
+    100%{opacity:1;transform:translateY(0)}
+}
+.hero{
+    text-align:center;
+    padding:4rem 0;
+}
+.hero h2{
+    font-size:2rem;
+    margin-bottom:.5rem;
+}
+.hero p{
+    font-size:1.2rem;
+    color:#555;
+    max-width:700px;
+    margin:auto;
+}
+.btn{
+    display:inline-block;
+    color:#fff;
+    background:#e91e63;
+    padding:10px 20px;
+    border-radius:50px;
+    cursor:pointer;
+    transition:background .3s, transform .3s;
+    margin-top:1.5rem;
+    text-decoration:none;
+}
+.btn:hover{
+    background:#d81b60;
+    transform:translateY(-3px);
+}
+.cards{
+    display:flex;
+    flex-wrap:wrap;
+    gap:1.5rem;
+    margin-top:3rem;
+}
+.card{
+    background:#fff;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,.1);
+    flex:1 1 calc(33% - 1.5rem);
+    padding:1.5rem;
+    text-align:center;
+    transition:transform .3s, box-shadow .3s;
+}
+.card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 4px 10px rgba(0,0,0,.15);
+}
+.card h3{
+    color:#e91e63;
+    margin-bottom:.8rem;
+}
+.card p{
+    color:#777;
+    font-size:.95rem;
+    line-height:1.4;
+}
+.footer{
+    text-align:center;
+    padding:1rem 0;
+    background:#fce4ec;
+    margin-top:2rem;
+}
+@media(max-width:768px){
+    .card{
+        flex:1 1 calc(50% - 1.5rem);
     }
-    h1 {
-        margin-top: 0;
+}
+@media(max-width:480px){
+    .card{
+        flex:1 1 100%;
     }
-    #status {
-        font-size: 1.5rem;
-        margin: 20px 0;
-        min-height: 1.5rem;
- Estimated? let's refine._match to style aiming. 
-    }
-    button {
-        padding: 12px 24px;
-        font-size: 1rem;
-        border: none;
-        border-radius: 4px;
-        background: #007bff;
-        color: #fff;
-        cursor: pointer;
-    }
-    button:disabled {
-        background: #6c757d;
-    }
-    .success {
-        color: #28a745;
-    }
-    .error {
-        color: #dc3545;
-    }
+}
 </style>
 </head>
 <body>
+<header>
+    <h1>Aesthetic Pink</h1>
+</header>
 <div class="container">
-    <h1>Connectivity Test</h1>
-    <p id="status">Press the button to test network connectivity.</p>
-    <button id="testBtn">Test Connectivity</button>
+    <div class="hero">
+        <h2>Welcome to the Aesthetic Pink Theme</h2>
+        <p>Enjoy a page that's all about pink vibes, smooth animations, and a calm aesthetic experience. Hover over cards, toggle the theme, and feel the beauty.</p>
+        <a href="#" class="btn" id="themeToggle">Toggle Theme</a>
+    </div>
+    <div class="cards">
+        <div class="card"><h3>Card One</h3><p>This is the first card with soothing pink vibe.</p></div>
+        <div class="card"><h3>Card Two</h3><p>Enjoy subtle animations and responsive layout.</p></div>
+        <div class="card"><h3>多彩卡片</h3><p>This card contains a mixture of language and text to show flexibility.</p></div>
+        <div class="card"><hForums.cases?=> "D"? Card?'></h3><p>Check the shadows and transitions.</p></div>
+        <div class="card"><h3>Card Five</h3><p>Colorful ideas on your interface.</p></div>
+        <div class="card"><h3>Card Six</h3><p>Complete the collection.</p></div>
+    </div>
 </div>
+<footer class="footer">© 2026. Pink Aesthetic Design. All rights reserved.</footer>
 <script>
-document.getElementById('testBtn').addEventListener('click', function() {
-    var statusEl = document.getElementById('status');
-    var btn = this;
-    btn.disabled = true;
-    statusEl.textContent = 'Testing…';
-    statusEl.className = '';
-    fetch('https://api.ipify.org?format=json', { method: 'GET', mode: 'cors', cache: 'no-cache', redirect: 'error' })
-        .then(function(response) {
-            if (!response.ok) throw new Error('Network response was not ok');
-            return response.json();
-        })
-        .then(function(data) {
-            statusEl.textContent = 'Success! Your public IP is: ' + data.ip;
-            statusEl.classList.add('success');
-        })
-        .catch(function(err) {
-            statusEl.textContent = 'Failed to connect: ' + err.message;
-            statusEl.classList.add('error');
-        })
-        .finally(function() {
-            btn.disabled = false;
-        });
+const toggle = document.getElementById('themeToggle');
+let darkMode = false;
+toggle.addEventListener('click', event => {
+    event.preventDefault();
+    darkMode = !darkMode;
+    document.body.style.background = darkMode ? '#333' : '#ffe9f5';
+    document.body.style.color = darkMode ? '#ddd' : '#333';
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.style.background = darkMode ? '#444' : '#fff';
+        card.style.boxShadow = darkMode ? '0 2px 5px rgba(255,255,255,.2)' : '0 2px 5px rgba(0,0,0,.1)';
+    });
 });
 </script>
 </body>
