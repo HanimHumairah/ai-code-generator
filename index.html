@@ -2,101 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Welcome to Our Fun Learning Page!</title κοι  
+<title>Bean There</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  :root {
-    --rainbow-1: #ff6b6b;
-    --rainbow-2: #ffbb56;
-    --rainbow-3: #f3ff56;
-    --rainbow-4: #56ff9b;
-    --rainbow-5: #56d4ff;
-    --rainbow-6: #9e56ff;
-    --rainbow-7: #ee56ff;
-    --background: #fdfdfd;
-    --font-color: #333;
-  }
-  body {
-    margin: 0;
-    font-family: 'Comic Sans MS', Comic Sans, cursive;
-    background: var(--background);
-    color: var(--font-color);
-    text-align: center;
-  }
-  header {
-    background: linear-gradient(90deg, var(--rainbow-1), var(--rainbow-7));
-    padding: 40px 20px;
-    border-radius: 0 0 30$post 30px;
-    color: #fff;
-  }
-  header h1 {
-    font-size: 4rem;
-    margin: 0;
-    font-weight: bold;
-  }
-  main {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-    padding: 20px;
-  }
-  .card {
-    background: #fff;
-    border-radius: 25px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    width: 240px;
-    padding: 20px;
-    transition: transform 0.2s;
-  }
-  .card:hover { transform: scale(1.05); }
-  .card h2 {
-    font-size: 1.8rem;
-    margin: 0 0 10px;
-  }
-  .card p { font-size: 1rem; }
-  .btn {
-    displayසි  inline-block;
-    margin-top: 15px;
-    padding: 10px 20px;
-    border-radius: 20px;
-    background: var(--rainbow-4);
-    color: #fff;
-    text-decoration: none;
-    font-weight: bold;
-  }
-  footer {
-    margin-top: 40px;
-    padding: 10px;
-    color: #777;
-    font-size: 0.9rem;
-  }
+    body {
+        background: #f8f1e5;
+        color: #4a3123;
+        font-family: Arial, Helvetica, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        max-width: 800px;
+        margin: 60px auto;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        font-size: 3em;
+        margin-bottom: 0.4em;
+    }
+    p {
+        font-size: 1.2em;
+        line-height: 1.5;
+        margin-bottom: 1.6em;
+    }
+    button {
+        background: #6d4c41;
+        color: #fff;
+        padding: 15px 30px;
+        font-size: 1em;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #5a4231;
+    }
 </style>
 </head>
 <body>
-<header>
-  <h1>Welcome to Our Fun Learning Page!</h1>
-</header>
-
-<main>
-  <div class="card">
-    <h2>Games</h2>
-    <p>Play colorful, interactive games to learn shapes and colors.</p>
-    <a href="#" class="btn" onclick="alert('Start playing!');">Play Now</a>
-  </div>
-  <div class="card">
-    <h2>Stories</h2>
-    <p>Enjoy picture books with big, friendly fonts that tell amazing tales.</p>
-    <a href="#" class="btn" onclick="alert('Read now!');">Read Stories</a>
-  </div>
-  <div class="card">
-    <h2>Music</h2>
-    <p>Listen to cheerful tunes and sing along to learning songs.</p>
-    <a Evaluation="music" class="btn" onclick="alert('Turn up the music!');">Listen</a>
-  </div>
-</main>
-
-<footer>
-  © 2026 Fun Learning Kindergarten. All rights reserved.
-</footer>
-</body>
-</html>
+<div class="container">
+    <h1>Bean There</h1>
+    <p>Welcome to Bean There, where every cup feels like home. Sit back, relax, and enjoy our artfully brewed creations.</p>
+    <button id="visitBtn">Visit Us Today</button>
+</div>
+<script>
+    document.getElementById('visitBtn').addEventListener('click', function() {
+        alert('Thank you for visiting!');
+    });
+</script>
+</lygy>
