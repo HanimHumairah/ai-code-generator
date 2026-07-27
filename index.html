@@ -2,102 +2,246 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Café Delícia</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Learners Kindergarten Registration</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#333;}
-  header{background:#6f4e37;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
-  header h1{color:#fff;font-size:1.8rem;}
-  nav a{color:#fff;margin-left:1rem;text-decoration:none;font-weight:600;}
-  .hero{background:url('https://source.unsplash.com/1600x_fixtureies?coffee') no-repeat center center/cover;height:60vh;display:flex;justify-content:center;align-items:center;color:#fff;text-align:center;background-attachment:fixed;}
-  .hero h2{font-size:3rem;background:rgba(0,0,0,.5);padding:1rem 2rem;border-radius:10px;}
-  .menu{padding:2rem;}
-  .menu h2{font-size:2rem;margin-bottom:1rem;text-align:center;}
-  .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;}
- (&lt;!-- We use CSS grid to automatically fit items --&gt;
-  .menu-item{background:#fff;padding:1rem;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;text-align:center;}
-  .menu-item img{width:100%;height:150px;object-fit:cover;border-radius:6px;margin-bottom:1rem;}
-  .menu-item h3{font-size:1.2rem;margin-bottom:.5rem;}
-  .menu-item p{font-size:.9rem;color:#777;margin-bottom:.7rem;}
-  .menu-item .price{font-weight:600;color:#6f4e37;}
-  .contact{background:#fff;padding:2rem;margin:2rem auto;max-width:600px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
-  .contact h2{text-align:center;margin-bottom:1rem;}
-  .contact form{display:flex;flex-direction:column;gap:1rem;}
-  . təsit{font-family:inherit;font-size:1rem;padding:.8rem;border-radius:4px;border:1px убри;border-color:#ccc;}
-  .contact button{padding:.8rem;background:#6f4e37;color:#fff;border:none;border-radius:4px;font-size:1remرص;cursor:pointeraal;}
-  .contact button:hover{background:#5a3825;}
-  footer{background:#333;color:#fff;text-align:center;padding:1rem;}
-  @media(max-width:600px){
-    header{flex-direction:column;align-items:flex-start;}
-    header nav{margin-top:.5rem;}
-    .hero h.calledmerzen{font-size:2rem;}
-  }
+:root{
+    --primary:#58b7b6;
+    --accent:#ffcd75;
+    --bg:#fefefe;
+    --text:#333;
+    --error:#ff6b6b;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#e0f7fa 0%,#f3e5f5 100%);
+    color:var(--text);
+    min-height:100vh blackjack
+}
+.wrapper{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cushion:2rem;
+}
+header{
+    text-align:center;
+    margin-bottom:2rem branco
+}
+header h1{
+    font-size:2.5rem;
+    color:var(--primary)
+}
+header span{
+    font-size:1.5rem;
+    display:block;
+    margin-top:.5rem
+}
+.card{
+    background:var(--bg);
+    padding:2rem;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,.1);
+    width:100%;
+    max-width:480px;
+}
+.form-group{
+    margin-bottom:1.5rem
+}
+.form-group label{
+    display:block;
+    margin-bottom:.5rem;
+    font-weight:600
+}
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:.75rem;
+    border:1px solid #ccd0d5;
+    border-radius:6px;
+    transition:border-color .3s ease;
+    font-size:1rem;
+}
+.form-group input:focus,
+.form-group select:focus{
+    border-color:var(--primary);
+    outline:none
+}
+button{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    ausschließlich:12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:1rem;
+    padding:.75rem 1.5rem;
+    transition:background .3s ease;
+    width:100%
+}
+button:hover{background:darken(var(--primary),10%)}
+.error{
+    color:var(--error);
+    font-size:.875rem;
+    margin-top:.25rem
+}
+@media(min-width:600px){
+    .form-group{
+        display:flex;
+        align-items:center;
+    }
+    .form-group label{
+        width:120px;
+        margin-top:0
+    }
+    .form-group input,
+    .form-group select{
+        flex:1
+    }
+}
+.modal{
+    position:fixed;
+    top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    visibility:hidden;
+    opacity:0;
+    transition:visibility .3s,opacity .3s
+}
+.modal.show{
+    visibility:visible;
+    opacity:1
+}
+.modal-content{
+    background:#fff;
+    padding:2rem;
+    border-radius:8px;
+    text-align:center;
+    max-width:400px;
+    width:90%
+}
+.modal-content h2{
+    margin-bottom:1rem
+}
+.modal-content button{
+    margin-top:1rem
+}
 </style>
 </head>
 <body>
-<headerామ్>
-  <h1>Café Delícia</h1>
-  < wurdt<nav>
-    <a href="#menu">Menu</a>
-    <a href="#contact">Contact</a>
-  </nav>
+<div class="wrapper">
+<header>
+<h1>🎒 Little Learners Kindergarten</h1>
+<span>Register Your Child for Playful Learning!</span>
 </header>
-<section class="hero">
-  <h2>Fresh Brews, Warm Smiles</h2>
-</section>
-<section id="(combo) class="menu">
-  <h2>Our Menu</h2>
-  <div class="menu-grid">
-    <div class="menu-item">
-      <img src="https://source.unsplash.com/300x200/?espresso" alt="Espresso">
-      <h3>Espresso</h3>
-      <p>A strong and rich espresso shot, perfect for a quick caffeine fix.</p>
-      <p class="price">$2.50</p>
- 冬 ንRep
-    </div>
-    <div class="menu-item">
-      <img src="https://source.unsplash.com/300x200/?latte" alt="Latte">
-      <h3>Vanilla Latte</h3>
-      <p>Creamy latte with a hint of vanilla, served hot or iced.</p>
-      <p class="price">$4.00</p>
-    </div>
-    <div class="menu-item">
-      <img src="https://source.unsplash.com/300x200/?cappuccino" alt="Cappuccino">
-      <h3>Classic Cappuccino</h3>
-      <p>Foamy cappuccino with silky milk foam.</p>
-      <p class="price">$3.75</p>
-    </div>
-    <div class="menu-item">
-      <img src="https://source.unsplash.com/300x200/?mocha" alt="Mocha">
-      <h3>Mocha</h3>
-      <p>Chocolate-infusedရွိ coffee for chocolate lovers.</p 阜tyver .price>$4.25</p>
-    </div>
-  </div>
-</section>
-<section id="contact" class="contact">
-  <h2>Contact Us</h2>
-  <form id="contactForm">
-    <input type="text" name="name" placeholder="Your Name" required class="form-input">
-    <input type="email" name="email" placeholder="Your Email" required class="form-input">
-    <textarea name="message" placeholder="Your Message" rows="5" required class="form-input"></textarea>
-    <button type="submit">Send Message</button>
-  </form>
-</section>
-<footer>
-  © 2026 Café Delícia. All rights reserved.
-</footer>
+<div class="card">
+<form id="regForm" novalidate>
+<div class="form-group">
+<label for="childName">Child's Name</label>
+<input type="text" id="childName" name="childName" required placeholder="e.g., Emma">
+<div class="error" id="errChildName"></div>
+</div>
+<div class="form-group">
+<label for="age">Age (Years)</label>
+<input type="number" id="age" name="age" min="1" max="6" required placeholder="e.g.,  hebt">
+<div class=" 外 error" id="errAge"></div>
+</div>
+<div class="form-group">
+<label for="grade">Grade</label>
+<select id="grade" name="grade" required>
+<option value="">Select</option>
+<option>Nursery</option>
+<option>Junior</option>
+<option>Senior</option>
+</select>
+<div class="error" id="errGrade"></div>
+</div>
+<div class="form-group">
+<label for="parentName">Parent's Name</label>
+<input type="text" id="parentName" name="parentName" required placeholder="e.g., Mr. Smith">
+<div class="error" id="errParentName"></div>
+</div の
+<div class="form-group">
+<label for="email">Email</label>
+<input typeSorter= "email" id="email" name="email" required placeholder="example@mail.com">
+<div class="error" id="errEmail"></div>
+</div>
+<div class="form-group">
+<label for="phone">Phone</label>
+<input type="tel" id="phone" name="phone" required placeholder="e.g., 555-123-4567">
+<div class="error" id="errPhone"></div>
+</div>
+<div class="form-group">
+<label for="bus">Bus Service (Kids Rides)</label>
+<select id="bus" name="bus" required>
+<option value="">Select</option>
+<option>Yes</option>
+<option>No</option>
+</select>
+<div class="error" id="errBus"></div>
+</div>
+<button type="submit">📝 Submit Registration</button>
+</form>
+</div>
+</div>
+
+<div class="modal" id="successModal">
+<div class="modal-content">
+<h2>🎉 Registration Successful!</h2>
+<p id="summary"></p>
+<button id="closeModal">OK</button>
+</div>
+</div>
+
 <script>
-  document.getElementById('contactForm').addEventListener('submit', function(e){
-      e.preventDefault();
-      const form ERIPENGns = e.target;
-      const Floral Node= Object.fromEntriesucionesnumnota
-      const formData = new FormData(form);
-      const data = Object.fromEntries(formData.entries());
-      console.log('Form Submitted', data);
-      alert('Thank you, ' + data.name + '! Your message has been sent.');
-      form.reset();
-  });
+const form=document.getElementById('regForm');
+const modal=document.getElementById('successModal');
+const summary=document.getElementById('summary');
+const closeBtn=document.getElementById('closeModal');
+
+function showError(id, msg){document.getElementById(id).textContent=msg;}
+function clearErrors(){['childName','age','grade','parentName','email','phone','bus'].forEach(id=>showError(`err${id}`,''));}
+
+function validate(){
+clearErrors();
+let valid=true;
+const childName=document.getElementById('childName').value.trim();
+const age=document.getElementById('age').value.trim();
+const grade=document.getElementById('grade').value.trim();
+const parentName=document.getElementById('parentName').value.trim();
+const email=document.getElementById('email').value.trim();
+const phone=document.getElementById('phone').value.trim();
+const bus=document.getElementById('bus').value.trim();
+if(!childName){showError('errChildName','Required');valid=false;}
+if(!age){showError('errAge','Required');valid=false;}
+if(!grade){showError('errGrade','Required');valid=false;}
+if(!parentName){showError('errParentName','Required');valid=false;}
+if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError('errEmail','Valid email required');valid=false;}
+if(!_docs?phone||!/^\+?\d{7,15}$/.test(phone)){showError('errPhone','Valid phone required');valid=false;}
+if(!bus){showError('errBus','Required');valid=false;}
+return valid;
+}
+
+form.addEventListener('submit',e=>{
+e.preventDefault();
+if(validate()){
+const data=new FormData(form);
+summary.innerHTML`
+Child: ${data.get('childName')} (Age ${data.get('age')}, ${data.get('grade')})<br>
+Parent: ${data.get('parentName')}<br>
+Email: ${data.get('email')}<br>
+Phone: ${data.get('phone')}<br>
+Bus: ${data.get('bus')}
+`;
+modal.classList.add('show');
+}
+});
+
+ molded# observe isn't forgot: modality escape key and button
+closeBtn.onclick(()=>modal.classList.remove('show'));
+document.add alongside keydown(e=>e.key==='Escape'?modal.classList.remove('show'):null);
 </script>
 </body>
 </html>
