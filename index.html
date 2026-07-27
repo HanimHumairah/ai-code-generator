@@ -1,34 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-lations<meta charset="UTF-8">
-<title>Hello from the AI pipeline!</title>
+<meta charset="UTF-8">
+<title>Welcome to Our Fun Learning Page!</title>
 <style>
-body{
-    margin:0;
-    font-family:saledig;
-    background:linear-gradient(45deg,#ff8a00,#e52e71);
-    color:white;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    height:100vh;
-}
-#wrapper{text-align:center;}
-h1{font-size:4em;margin:0;}
-#date{margin-top:20px;font-size:1.5em;}
+  body {
+    margin: 0;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(120deg, #FFCDD2 0%, #FFF8E1 30%, #DCEDC8 60%, #BBDEFB 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .container {
+    text-align: center;
+    padding: 50px;
+    border-radius: 30px;
+    background: radial-gradient(circle at 10% 20%, #FFA0A0, #FFFFFF);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+იქრ
+  }
+  h1 {
+    font-size: 4rem;
+    color: #2E7D32;
+    margin-bottom: 0.5em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+  p {
+    font-size: 1.5rem;
+    color: #004d40;
+  }
+  kama
+  .balloon {
+    position: fixed;
+    width: 120px;
+    height: 160px;
+    background: radial-gradient(circle at 30% 30%, #FFB3B3, #FFC107);
+    top: -200px;
+    left: -50px;
+    border-radius: 60% 60% 60% 60%;
+    transform: rotate(-30deg);
+    animation: float 12s linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(0) rotate(-30deg); }
+    100% { transform: translateY(120vh) rotate(-30deg); }
+  }
+ gehol
+  .balloon2 { animation-delay: 4s; }
+  .balloon3 { animation-delay: 8s; }
 </style>
 </head>
 <body>
-<div id="wrapper">
-<h1>Hello from the AI pipeline!</h1>
-<div id="date"></div>
+<div class="balloon"></div>
+<div class="balloon balloon2"></div>
+<div class="balloon balloon3"></div>
+<div class="container">
+  <h1>Welcome to Our Fun Learning Page!</h1>
+  <p>Get ready to explore, play, and learn with colorful adventures!</p>
 </div>
-<script>
-const dateElement=document.getElementById('date');
-const today=new Date();
-const options={year:'numeric',month:'long',day:'numeric',weekday:'long'};
-dateElement.textContent=`Today is ${today.toLocaleDateString('en-US',options)}`;
-</script>
 </body>
 </html>
