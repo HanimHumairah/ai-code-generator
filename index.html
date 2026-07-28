@@ -3,807 +3,630 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Snake Evolution</title>
+  <title>Click Me!</title>
   <style>
+    :root {
+      --bg-gradient-start: #0f172a;
+      --bg-gradient-end: #1e1b4b;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --red-primary: #ef4444;
+      --red-hover: #dc2626;
+      --red-active: #b91c1c;
+      --red-glow: rgba(239, 68, 68, 0.6);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     body {
-      background-color: #05050a;
-      color: #fff;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
       justify-content: center;
+      align-items: center;
       overflow: hidden;
-      background: radial-gradient(circle at center, #0f0f23 0%, #05050a 100%);
+      position: relative;
     }
 
-    .game-wrapper {
+    /* Ambient Background Glows */
+    .glow-sphere {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.4;
+      animation: float 12s infinite alternate ease-in-out;
+    }
+
+    .glow-1 {
+      width: 350px;
+      height: 350px;
+      background: #dc2626;
+      top: 20%;
+      left: 20%;
+    }
+
+    .glow-2 {
+      width: 450px;
+      height: 450px;
+      background: #4f46e5;
+      bottom: 10%;
+      right: 15%;
+      animation-delay: -6s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.1); }
+    }
+
+    /* Particle Canvas */
+    #particleCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 90%;
+      max-width: 480px;
+      padding: 20px;
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      padding: 20px;
-      max-width: 100vw;
+      gap: 28px;
     }
 
-    /* HUD Header */
-    .hud {
+    .header-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--red-primary);
+      background: rgba(239, 68, 68, 0.1);
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      font-weight: 700;
+    }
+
+    .title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: -16px;
+      line-height: 1.5;
+    }
+
+    /* The Button Container & Effects */
+    .button-container {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .red-button {
+      position: relative;
+      appearance: none;
+      border: none;
+      outline: none;
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 40%, #dc2626 100%);
+      color: white;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 22px 56px;
+      border-radius: 100px;
+      cursor: pointer;
+      box-shadow: 
+        0 12px 25px -5px var(--red-glow),
+        0 4px 10px -2px rgba(0, 0, 0, 0.3),
+        inset 0 2px 2px rgba(255, 255, 255, 0.4),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .red-button:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 
+        0 20px 35px -5px var(--red-glow),
+        0 8px 15px -3px rgba(0, 0, 0, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.5),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 30%, #b91c1c 100%);
+    }
+
+    .red-button:active {
+      transform: translateY(2px) scale(0.97);
+      box-shadow: 
+        0 5px 15px -3px var(--red-glow),
+        inset 0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .red-button::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        60deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.25) 50%,
+        transparent 70%
+      );
+      transform: rotate(30deg) translateY(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .red-button:hover::after {
+      transform: rotate(30deg) translateY(100%);
+    }
+
+    .btn-text {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    /* Ripple Effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple-animation 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple-animation {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Stats Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.3s ease;
+    }
+
+    .stat-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Toolbar */
+    .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       width: 100%;
-      max-width: 500px;
-      padding: 12px 24px;
-      background: rgba(15, 15, 30, 0.75);
-      border: 1px solid rgba(0, 243, 255, 0.3);
-      border-radius: 12px;
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.15), inset 0 0 10px rgba(0, 243, 255, 0.05);
-      backdrop-filter: blur(8px);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .hud-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .hud-label {
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-      color: #00f3ff;
-      text-transform: uppercase;
-      text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
-    }
-
-    .hud-value {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #fff;
-      text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
-    }
-
-    .hud-value.gold {
-      color: #ffd700;
-      text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
-    }
-
-    /* Canvas Stage */
-    .canvas-container {
-      position: relative;
-      width: 500px;
-      height: 500px;
-      max-width: 90vw;
-      max-height: 90vw;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 0 30px rgba(0, 243, 255, 0.2), 0 0 60px rgba(255, 0, 128, 0.1);
-      border: 2px solid rgba(0, 243, 255, 0.4);
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      background: #080814;
-    }
-
-    /* Overlays */
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(5, 5, 12, 0.85);
-      backdrop-filter: blur(6px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-      z-index: 10;
-    }
-
-    .overlay.active {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .title {
-      font-size: 2.5rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 4px;
-      background: linear-gradient(135deg, #00f3ff 0%, #ff007f 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 12px rgba(0, 243, 255, 0.6));
-      text-align: center;
-    }
-
-    .subtitle {
-      font-size: 1rem;
-      color: #a0a0c0;
-      text-align: center;
-      max-width: 80%;
-      line-height: 1.5;
-    }
-
-    .btn {
-      padding: 14px 32px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #05050a;
-      background: linear-gradient(135deg, #00f3ff 0%, #00aaff 100%);
+    .tool-btn {
+      background: transparent;
       border: none;
-      border-radius: 30px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
       cursor: pointer;
-      box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
       transition: all 0.2s ease;
     }
 
-    .btn:hover {
-      transform: translateY(-2px) scale(1.05);
-      box-shadow: 0 0 30px rgba(0, 243, 255, 0.9);
+    .tool-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
     }
 
-    .btn:active {
-      transform: translateY(1px) scale(0.98);
+    .tool-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
     }
 
-    /* Controls Hint / Touch Controls */
-    .controls-hint {
-      display: flex;
-      gap: 20px;
-      color: #606080;
-      font-size: 0.85rem;
-      letter-spacing: 1px;
-    }
-
-    .key {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 2px 8px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #aaa;
-    }
-
-    /* Mobile On-Screen D-Pad */
-    .dpad {
-      display: none;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: 8px;
-      width: 180px;
-      height: 180px;
-      margin-top: 10px;
-    }
-
-    @media (max-height: 750px), (max-width: 600px) {
-      .dpad { display: grid; }
-      .controls-hint { display: none; }
-    }
-
-    .dpad-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(0, 243, 255, 0.2);
-      border-radius: 12px;
-      color: #00f3ff;
+    /* Floating feedback text */
+    .floating-text {
+      position: absolute;
+      font-weight: 800;
       font-size: 1.2rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: manipulation;
+      color: #fca5a5;
+      pointer-events: none;
+      animation: floatUp 0.8s ease-out forwards;
+      z-index: 20;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
     }
 
-    .dpad-btn:active {
-      background: rgba(0, 243, 255, 0.3);
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
-    }
-
-    .dpad-up { grid-column: 2; grid-row: 1; }
-    .dpad-left { grid-column: 1; grid-row: 2; }
-    .dpad-right { grid-column: 3; grid-row: 2; }
-    .dpad-down { grid-column: 2; grid-row: 3; }
-
-    .stat-box {
-      display: flex;
-      gap: 24px;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 12px 24px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-50px) scale(1.3);
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="game-wrapper">
-    <!-- HUD Header -->
-    <div class="hud">
-      <div class="hud-item">
-        <span class="hud-label">Score</span>
-        <span class="hud-value" id="scoreVal">0</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-label">Speed</span>
-        <span class="hud-value gold" id="speedVal">1x</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-label">High Score</span>
-        <span class="hud-value" id="highScoreVal">0</span>
-      </div>
-    </div>
+  <div class="glow-sphere glow-1"></div>
+  <div class="glow-sphere glow-2"></div>
 
-    <!-- Canvas Stage -->
-    <div class="canvas-container">
-      <canvas id="gameCanvas" width="500" height="500"></canvas>
+  <canvas id="particleCanvas"></canvas>
 
-      <!-- Start Overlay -->
-      <div class="overlay active" id="startScreen">
-        <h1 class="title">Snake Evolution</h1>
-        <p class="subtitle">Evolve your neon snake. Collect golden orbs and transcend speed limits!</p>
-        <button class="btn" id="startBtn">Start Game</button>
+  <main class="container">
+    <div class="card">
+      <div class="header-tag">Interactive Demo</div>
+      
+      <div>
+        <h1 class="title">Give it a Click</h1>
+        <p class="subtitle" id="dynamicSubtitle">Tap the button to test the visual response.</p>
       </div>
 
-      <!-- Pause Overlay -->
-      <div class="overlay" id="pauseScreen">
-        <h1 class="title">PAUSED</h1>
-        <p class="subtitle">Press <span class="key">SPACE</span> or tap button to resume</p>
-        <button class="btn" id="resumeBtn">Resume</button>
+      <div class="button-container">
+        <button id="clickBtn" class="red-button">
+          <span class="btn-text">Click Me</span>
+        </button>
       </div>
 
-      <!-- Game Over Overlay -->
-      <div class="overlay" id="gameOverScreen">
-        <h1 class="title" style="background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%); -webkit-background-clip: text;">Game Over</h1>
-        <div class="stat-box">
-          <div class="hud-item">
-            <span class="hud-label">Final Score</span>
-            <span class="hud-value" id="finalScore">0</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">Best Score</span>
-            <span class="hud-value gold" id="bestScore">0</span>
-          </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value" id="clickCount">0</span>
+          <span class="stat-label">Total</span>
         </div>
-        <button class="btn" id="restartBtn">Play Again</button>
+        <div class="stat-card">
+          <span class="stat-value" id="streakCount">0</span>
+          <span class="stat-label">Streak</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="rankText">Novice</span>
+          <span class="stat-label">Rank</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="soundToggle" class="tool-btn" title="Toggle Sound Effects">
+          <svg id="soundIcon" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+          <span id="soundLabel">Sound On</span>
+        </button>
+
+        <button id="resetBtn" class="tool-btn" title="Reset Counter">
+          <svg viewBox="0 0 24 24">
+            <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+          </svg>
+          <span>Reset</span>
+        </button>
       </div>
     </div>
-
-    <!-- Keyboard Instructions -->
-    <div class="controls-hint">
-      <span><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> or <span class="key">↑</span><span class="key">←</span><span class="key">↓</span><span class="key">→</span> Move</span>
-      <span><span class="key">SPACE</span> Pause</span>
-    </div>
-
-    <!-- Touch Mobile Controls -->
-    <div class="dpad">
-      <button class="dpad-btn dpad-up" id="btnUp">▲</button>
-      <button class="dpad-btn dpad-left" id="btnLeft">◄</button>
-      <button class="dpad-btn dpad-right" id="btnRight">►</button>
-      <button class="dpad-btn dpad-down" id="btnDown">▼</button>
-    </div>
-  </div>
+  </main>
 
   <script>
-    // Audio Synthesizer using Web Audio API
-    class SoundFX {
-      constructor() {
-        this.ctx = null;
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            this.ctx = new AudioContextClass();
-          }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-
-      playEat() {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(300, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(700, this.ctx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.08);
-      }
-
-      playGold() {
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(500, now);
-        osc.frequency.setValueAtTime(750, now + 0.06);
-        osc.frequency.setValueAtTime(1000, now + 0.12);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.2);
-      }
-
-      playDie() {
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.exponentialRampToValueAtTime(30, now + 0.35);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.35);
-      }
-    }
-
-    const sfx = new SoundFX();
-
-    // Canvas Configuration
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    
-    const GRID_SIZE = 20; // 20x20 grid
-    const CELL_SIZE = canvas.width / GRID_SIZE;
-
-    // Game State Variables
-    let snake = [];
-    let dir = { x: 1, y: 0 };
-    let nextDir = { x: 1, y: 0 };
-    let food = { x: 0, y: 0 };
-    let goldenFood = null; // { x, y, timer }
-    let particles = [];
-    
-    let score = 0;
-    let highScore = 0;
-    try {
-      highScore = parseInt(localStorage.getItem('snake_evo_highscore')) || 0;
-    } catch (e) {}
-
-    let level = 1;
-    let baseSpeed = 130; // ms per tick
-    let currentSpeed = baseSpeed;
-    
-    let gameState = 'START'; // START, PLAYING, PAUSED, GAMEOVER
-    let lastTime = 0;
-    let tickAccumulator = 0;
+    // State Variables
+    let clicks = 0;
+    let streak = 0;
+    let streakTimer = null;
+    let soundEnabled = true;
 
     // DOM Elements
-    const scoreVal = document.getElementById('scoreVal');
-    const speedVal = document.getElementById('speedVal');
-    const highScoreVal = document.getElementById('highScoreVal');
-    const finalScore = document.getElementById('finalScore');
-    const bestScore = document.getElementById('bestScore');
+    const clickBtn = document.getElementById('clickBtn');
+    const clickCountEl = document.getElementById('clickCount');
+    const streakCountEl = document.getElementById('streakCount');
+    const rankTextEl = document.getElementById('rankText');
+    const dynamicSubtitle = document.getElementById('dynamicSubtitle');
+    const soundToggle = document.getElementById('soundToggle');
+    const soundLabel = document.getElementById('soundLabel');
+    const soundIcon = document.getElementById('soundIcon');
+    const resetBtn = document.getElementById('resetBtn');
 
-    const startScreen = document.getElementById('startScreen');
-    const pauseScreen = document.getElementById('pauseScreen');
-    const gameOverScreen = document.getElementById('gameOverScreen');
+    // Web Audio API Context
+    let audioCtx = null;
 
-    const startBtn = document.getElementById('startBtn');
-    const resumeBtn = document.getElementById('resumeBtn');
-    const restartBtn = document.getElementById('restartBtn');
-
-    highScoreVal.textContent = highScore;
-
-    // Input Handling
-    function handleInput(key) {
-      if (gameState === 'START' || gameState === 'GAMEOVER') {
-        if (key === ' ' || key === 'Enter') initGame();
-        return;
-      }
-
-      if (key === ' ' || key === 'p' || key === 'P') {
-        togglePause();
-        return;
-      }
-
-      if (gameState !== 'PLAYING') return;
-
-      switch (key) {
-        case 'ArrowUp': case 'w': case 'W':
-          if (dir.y === 0) nextDir = { x: 0, y: -1 };
-          break;
-        case 'ArrowDown': case 's': case 'S':
-          if (dir.y === 0) nextDir = { x: 0, y: 1 };
-          break;
-        case 'ArrowLeft': case 'a': case 'A':
-          if (dir.x === 0) nextDir = { x: -1, y: 0 };
-          break;
-        case 'ArrowRight': case 'd': case 'D':
-          if (dir.x === 0) nextDir = { x: 1, y: 0 };
-          break;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
     }
 
-    window.addEventListener('keydown', (e) => {
-      sfx.init();
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-        e.preventDefault();
+    function playClickSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
-      handleInput(e.key);
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Pitch increases slightly with streak
+      const baseFreq = 300;
+      const pitchOffset = Math.min(streak * 25, 600);
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq + pitchOffset, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.12);
+
+      gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.12);
+    }
+
+    // Ranks based on total clicks
+    const ranks = [
+      { threshold: 0, title: 'Novice' },
+      { threshold: 10, title: 'Clicker' },
+      { threshold: 25, title: 'Pro' },
+      { threshold: 50, title: 'Master' },
+      { threshold: 100, title: 'Unstoppable' },
+      { threshold: 250, title: 'Godlike' }
+    ];
+
+    function updateRank() {
+      let currentRank = 'Novice';
+      for (let i = ranks.length - 1; i >= 0; i--) {
+        if (clicks >= ranks[i].threshold) {
+          currentRank = ranks[i].title;
+          break;
+        }
+      }
+      rankTextEl.textContent = currentRank;
+    }
+
+    // Interactive Floating Feedback
+    function createFloatingText(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'floating-text';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+
+      setTimeout(() => {
+        el.remove();
+      }, 800);
+    }
+
+    // Ripple Effect
+    function createRipple(e) {
+      const rect = clickBtn.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      const diameter = Math.max(rect.width, rect.height);
+      const radius = diameter / 2;
+
+      let x = e.clientX;
+      let y = e.clientY;
+      if (!x && !y) {
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
+
+      ripple.style.width = ripple.style.height = `${diameter}px`;
+      ripple.style.left = `${x - rect.left - radius}px`;
+      ripple.style.top = `${y - rect.top - radius}px`;
+      ripple.classList.add('ripple');
+
+      const existingRipple = clickBtn.querySelector('.ripple');
+      if (existingRipple) {
+        existingRipple.remove();
+      }
+
+      clickBtn.appendChild(ripple);
+    }
+
+    // Particle Burst System
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 6 + 3;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 8 + 2;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.color = `hsl(${Math.random() * 20 + 350}, 90%, ${Math.random() * 30 + 50}%)`;
+        this.alpha = 1;
+        this.decay = Math.random() * 0.03 + 0.015;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.15; // Gravity
+        this.vx *= 0.96; // Friction
+        this.alpha -= this.decay;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, Math.max(0, this.alpha));
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function spawnParticles(x, y, count = 18) {
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle(x, y));
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].alpha <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+      
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Button Click Handler
+    clickBtn.addEventListener('click', (e) => {
+      // Logic & Counter
+      clicks++;
+      streak++;
+      
+      clickCountEl.textContent = clicks;
+      streakCountEl.textContent = streak;
+      updateRank();
+
+      // Reset streak timer (1.2 seconds of inactivity breaks streak)
+      clearTimeout(streakTimer);
+      streakTimer = setTimeout(() => {
+        streak = 0;
+        streakCountEl.textContent = streak;
+      }, 1200);
+
+      const rect = clickBtn.getBoundingClientRect();
+      let x = e.clientX;
+      let y = e.clientY;
+      if (!x && !y) {
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
+
+      // Visuals & Sound
+      createRipple(e);
+      playClickSound();
+      spawnParticles(x, y);
+
+      // Floating Text Effects
+      const messages = ['+1', 'Awesome!', 'Fast!', 'Combo!', 'Unstoppable!', 'Fire!'];
+      const text = streak > 5 ? `${streak}x Streak!` : messages[Math.floor(Math.random() * messages.length)];
+      createFloatingText(x - 20, y - 20, text);
+
+      // Dynamic Subtitle Feedback
+      if (clicks === 1) {
+        dynamicSubtitle.textContent = "Great start! Keep going.";
+      } else if (clicks === 10) {
+        dynamicSubtitle.textContent = "You're getting the hang of this!";
+      } else if (clicks === 50) {
+        dynamicSubtitle.textContent = "Over 50 clicks! Remarkable persistence.";
+      } else if (clicks === 100) {
+        dynamicSubtitle.textContent = "100 Clicks! Absolute Master of the Red Button.";
+      }
     });
 
-    // Touch D-Pad Listeners
-    document.getElementById('btnUp').addEventListener('click', () => { sfx.init(); handleInput('ArrowUp'); });
-    document.getElementById('btnDown').addEventListener('click', () => { sfx.init(); handleInput('ArrowDown'); });
-    document.getElementById('btnLeft').addEventListener('click', () => { sfx.init(); handleInput('ArrowLeft'); });
-    document.getElementById('btnRight').addEventListener('click', () => { sfx.init(); handleInput('ArrowRight'); });
+    // Toolbar Controls
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundLabel.textContent = soundEnabled ? 'Sound On' : 'Muted';
+      soundIcon.style.opacity = soundEnabled ? '1' : '0.4';
+    });
 
-    // Touch Swipe Controls on Canvas
-    let touchStartX = 0;
-    let touchStartY = 0;
-    canvas.addEventListener('touchstart', (e) => {
-      sfx.init();
-      if (e.touches && e.touches[0]) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    canvas.addEventListener('touchend', (e) => {
-      if (gameState !== 'PLAYING') return;
-      if (!e.changedTouches || !e.changedTouches[0]) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        if (Math.abs(dx) > 20) handleInput(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
-      } else {
-        if (Math.abs(dy) > 20) handleInput(dy > 0 ? 'ArrowDown' : 'ArrowUp');
-      }
-    }, { passive: true });
-
-    // Game Core Logic
-    function initGame() {
-      snake = [
-        { x: 5, y: 10 },
-        { x: 4, y: 10 },
-        { x: 3, y: 10 }
-      ];
-      dir = { x: 1, y: 0 };
-      nextDir = { x: 1, y: 0 };
-      score = 0;
-      level = 1;
-      currentSpeed = baseSpeed;
-      goldenFood = null;
-      particles = [];
-      
-      updateHUD();
-      spawnFood();
-
-      gameState = 'PLAYING';
-      startScreen.classList.remove('active');
-      pauseScreen.classList.remove('active');
-      gameOverScreen.classList.remove('active');
-
-      lastTime = performance.now();
-      tickAccumulator = 0;
-    }
-
-    function togglePause() {
-      if (gameState === 'PLAYING') {
-        gameState = 'PAUSED';
-        pauseScreen.classList.add('active');
-      } else if (gameState === 'PAUSED') {
-        gameState = 'PLAYING';
-        pauseScreen.classList.remove('active');
-        lastTime = performance.now();
-      }
-    }
-
-    function gameOver() {
-      sfx.playDie();
-      gameState = 'GAMEOVER';
-      if (score > highScore) {
-        highScore = score;
-        try {
-          localStorage.setItem('snake_evo_highscore', highScore);
-        } catch (e) {}
-      }
-      finalScore.textContent = score;
-      bestScore.textContent = highScore;
-      highScoreVal.textContent = highScore;
-      gameOverScreen.classList.add('active');
-    }
-
-    function spawnFood() {
-      let valid = false;
-      while (!valid) {
-        food.x = Math.floor(Math.random() * GRID_SIZE);
-        food.y = Math.floor(Math.random() * GRID_SIZE);
-        valid = !snake.some(segment => segment.x === food.x && segment.y === food.y);
-      }
-
-      // Chance to spawn golden food if not already on screen (25% chance)
-      if (!goldenFood && Math.random() < 0.25) {
-        spawnGoldenFood();
-      }
-    }
-
-    function spawnGoldenFood() {
-      let valid = false;
-      let gx, gy;
-      while (!valid) {
-        gx = Math.floor(Math.random() * GRID_SIZE);
-        gy = Math.floor(Math.random() * GRID_SIZE);
-        valid = !snake.some(s => s.x === gx && s.y === gy) && (gx !== food.x || gy !== food.y);
-      }
-      goldenFood = { x: gx, y: gy, timer: 300 }; // stays for ~300 ticks
-    }
-
-    function createParticles(x, y, color, count = 12) {
-      const cx = (x + 0.5) * CELL_SIZE;
-      const cy = (y + 0.5) * CELL_SIZE;
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4 + 1;
-        particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1.0,
-          color: color,
-          size: Math.random() * 4 + 2
-        });
-      }
-    }
-
-    function updateHUD() {
-      scoreVal.textContent = score;
-      level = Math.floor(score / 5) + 1;
-      speedVal.textContent = `${level}x`;
-      // Speed increases every 5 points (interval decreases)
-      currentSpeed = Math.max(45, baseSpeed - (level - 1) * 9);
-    }
-
-    function updateGame() {
-      dir = nextDir;
-      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-      // Wall Collision
-      if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
-        gameOver();
-        return;
-      }
-
-      // Self Collision
-      if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
-        gameOver();
-        return;
-      }
-
-      snake.unshift(head);
-
-      // Eat Regular Food
-      if (head.x === food.x && head.y === food.y) {
-        sfx.playEat();
-        score += 1;
-        createParticles(food.x, food.y, '#ff007f', 15);
-        updateHUD();
-        spawnFood();
-      } 
-      // Eat Golden Food
-      else if (goldenFood && head.x === goldenFood.x && head.y === goldenFood.y) {
-        sfx.playGold();
-        score += 3;
-        createParticles(goldenFood.x, goldenFood.y, '#ffd700', 25);
-        goldenFood = null;
-        updateHUD();
-        // Golden food gives extra length (don't pop tail)
-      } else {
-        snake.pop();
-      }
-
-      // Golden Food Timer
-      if (goldenFood) {
-        goldenFood.timer--;
-        if (goldenFood.timer <= 0) {
-          goldenFood = null;
-        }
-      }
-    }
-
-    // Canvas Drawing
-    function drawGrid() {
-      ctx.strokeStyle = 'rgba(0, 243, 255, 0.04)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= GRID_SIZE; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * CELL_SIZE, 0);
-        ctx.lineTo(i * CELL_SIZE, canvas.height);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(0, i * CELL_SIZE);
-        ctx.lineTo(canvas.width, i * CELL_SIZE);
-        ctx.stroke();
-      }
-    }
-
-    function draw() {
-      // Clear Background
-      ctx.fillStyle = '#080814';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      drawGrid();
-
-      const time = performance.now() * 0.005;
-
-      // Draw Regular Food
-      if (gameState !== 'START') {
-        const fx = (food.x + 0.5) * CELL_SIZE;
-        const fy = (food.y + 0.5) * CELL_SIZE;
-        const radius = (CELL_SIZE / 2 - 3) + Math.sin(time * 3) * 1.5;
-
-        ctx.save();
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = '#ff007f';
-        ctx.fillStyle = '#ff007f';
-        ctx.beginPath();
-        ctx.arc(fx, fy, Math.max(2, radius), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Draw Golden Food
-      if (goldenFood) {
-        const gx = (goldenFood.x + 0.5) * CELL_SIZE;
-        const gy = (goldenFood.y + 0.5) * CELL_SIZE;
-        const radius = (CELL_SIZE / 2 - 2) + Math.cos(time * 5) * 2;
-
-        ctx.save();
-        ctx.shadowBlur = 20;
-        ctx.shadowColor = '#ffd700';
-        ctx.fillStyle = '#ffd700';
-        ctx.beginPath();
-        ctx.arc(gx, gy, Math.max(2, radius), 0, Math.PI * 2);
-        ctx.fill();
-
-        // Pulsing Gold Ring Countdown
-        const timerRatio = Math.max(0, goldenFood.timer / 300);
-        ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(gx, gy, CELL_SIZE / 2 + 2, 0, Math.PI * 2 * timerRatio);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Draw Snake Body
-      for (let i = snake.length - 1; i >= 0; i--) {
-        const segment = snake[i];
-        const sx = segment.x * CELL_SIZE;
-        const sy = segment.y * CELL_SIZE;
-        const isHead = i === 0;
-
-        ctx.save();
-        if (isHead) {
-          ctx.shadowBlur = 15;
-          ctx.shadowColor = '#00f3ff';
-          ctx.fillStyle = '#00f3ff';
-        } else {
-          // Dynamic Evolution Color gradient along the tail
-          const hue = (200 + (i * 8)) % 360;
-          ctx.shadowBlur = 8;
-          ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
-          ctx.fillStyle = `hsl(${hue}, 100%, 50%)`;
-        }
-
-        const padding = isHead ? 1 : 2;
-        const size = CELL_SIZE - padding * 2;
-        const radius = isHead ? 6 : 4;
-
-        ctx.beginPath();
-        if (ctx.roundRect) {
-          ctx.roundRect(sx + padding, sy + padding, size, size, radius);
-        } else {
-          ctx.rect(sx + padding, sy + padding, size, size);
-        }
-        ctx.fill();
-
-        // Eye Details for Snake Head
-        if (isHead) {
-          ctx.fillStyle = '#05050a';
-          const eyeOffset = CELL_SIZE / 4;
-          const eyeSize = 3;
-          let e1x = sx + CELL_SIZE / 2, e1y = sy + CELL_SIZE / 2;
-          let e2x = sx + CELL_SIZE / 2, e2y = sy + CELL_SIZE / 2;
-
-          if (dir.x === 1) { e1x += eyeOffset; e2x += eyeOffset; e1y -= 4; e2y += 4; }
-          else if (dir.x === -1) { e1x -= eyeOffset; e2x -= eyeOffset; e1y -= 4; e2y += 4; }
-          else if (dir.y === 1) { e1y += eyeOffset; e2y += eyeOffset; e1x -= 4; e2x += 4; }
-          else if (dir.y === -1) { e1y -= eyeOffset; e2y -= eyeOffset; e1x -= 4; e2x += 4; }
-
-          ctx.beginPath();
-          ctx.arc(e1x, e1y, eyeSize, 0, Math.PI * 2);
-          ctx.arc(e2x, e2y, eyeSize, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      // Draw Particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.03;
-
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        ctx.save();
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(0, p.size * p.life), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    // Main Game Loop
-    function mainLoop(timestamp) {
-      if (!lastTime) lastTime = timestamp;
-      const delta = timestamp - lastTime;
-      lastTime = timestamp;
-
-      if (gameState === 'PLAYING') {
-        if (delta < 1000) {
-          tickAccumulator += delta;
-          while (tickAccumulator >= currentSpeed) {
-            updateGame();
-            tickAccumulator -= currentSpeed;
-          }
-        } else {
-          tickAccumulator = 0;
-        }
-      }
-
-      draw();
-      requestAnimationFrame(mainLoop);
-    }
-
-    // Button Click Listeners
-    startBtn.addEventListener('click', () => { sfx.init(); initGame(); });
-    resumeBtn.addEventListener('click', () => { sfx.init(); togglePause(); });
-    restartBtn.addEventListener('click', () => { sfx.init(); initGame(); });
-
-    // Initial Start
-    requestAnimationFrame((time) => {
-      lastTime = time;
-      requestAnimationFrame(mainLoop);
+    resetBtn.addEventListener('click', () => {
+      clicks = 0;
+      streak = 0;
+      clearTimeout(streakTimer);
+      clickCountEl.textContent = '0';
+      streakCountEl.textContent = '0';
+      rankTextEl.textContent = 'Novice';
+      dynamicSubtitle.textContent = 'Tap the button to test the visual response.';
     });
   </script>
 </body>
